@@ -8,12 +8,12 @@ impl App {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             if icones::botao(ui, Icone::SetaEsquerda, 24.0)
-                .on_hover_text("Recolher o painel do roteiro (mais espaço para a prévia)")
+                .on_hover_text("Recolher o painel do espelho (mais espaço para a prévia)")
                 .clicked()
             {
                 self.cfg.lateral_recolhida = true;
             }
-            ui.heading("Roteiro");
+            ui.heading("Espelho");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if icones::botao_com(
                     ui,
@@ -39,10 +39,11 @@ impl App {
             });
         });
         match &self.roteiro.origem {
+            // Só o nome do programa e a data (ex.: "Sucesso no Campo — 27/11/2026").
             Origem::Espelho { titulo, .. } => ui.label(
-                RichText::new(format!("Espelho: {titulo}"))
-                    .small()
-                    .color(p.texto_mais_fraco),
+                RichText::new(titulo.as_str())
+                    .font(tema::forte(12.5))
+                    .color(p.texto_fraco),
             ),
             Origem::Arquivo(p) => ui.label(
                 RichText::new(format!("Arquivo: {}", p.display()))
@@ -267,7 +268,7 @@ impl App {
         ui.add_space(6.0);
         ui.vertical_centered(|ui| {
             if icones::botao(ui, Icone::SetaDireita, 26.0)
-                .on_hover_text("Mostrar o painel do roteiro")
+                .on_hover_text("Mostrar o painel do espelho")
                 .clicked()
             {
                 self.cfg.lateral_recolhida = false;

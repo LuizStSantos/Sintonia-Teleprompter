@@ -89,6 +89,7 @@ impl App {
                 cor(self.cfg.cor_fundo)
             },
         );
+        // Com tempo: regressivo, com a linha de baixo "FALTAM DE…" / "ESTOUROU…".
         let (grande, cor_grande, detalhe) = match self.meta_entrevista_seg() {
             Some(meta) => {
                 let resta = meta - decorrido;
@@ -109,51 +110,204 @@ impl App {
                 } else {
                     fmt_tempo(resta)
                 };
-                (grande, c, det)
+                (grande, c, Some(det))
             }
-            None => (
-                fmt_tempo(decorrido),
-                cor(self.cfg.cor_texto),
-                "TEMPO DE ENTREVISTA".to_string(),
-            ),
+            None => (fmt_tempo(decorrido), cor(self.cfg.cor_texto), None),
         };
-        let h = rect.height();
-        let g_grande = painter.layout_no_wrap(
-            grande,
-            FontId::monospace((h * 0.34).min(rect.width() * 0.2)),
-            cor_grande,
-        );
-        let g_det = painter.layout_no_wrap(
-            detalhe,
-            FontId::proportional((h * 0.05).max(10.0)),
-            cor(self.cfg.cor_titulo),
-        );
-        let total = g_grande.size().y + g_det.size().y;
-        let topo = rect.center().y - total / 2.0;
-        let pos_det = egui::pos2(rect.center().x - g_det.size().x / 2.0, topo);
-        let pos_grande = egui::pos2(
-            rect.center().x - g_grande.size().x / 2.0,
-            topo + g_det.size().y,
-        );
-        let (cd, cg) = if aceso {
+        let (cor_titulo, cor_grande) = if aceso {
             (Color32::WHITE, Color32::WHITE)
         } else {
             (cor(self.cfg.cor_titulo), cor_grande)
         };
-        let g_grande = painter.layout_no_wrap(
-            g_grande.text().to_string(),
-            g_grande.job.sections[0].format.font_id.clone(),
-            cg,
-        );
-        let g_det = painter.layout_no_wrap(
-            g_det.text().to_string(),
-            g_det.job.sections[0].format.font_id.clone(),
-            cd,
-        );
-        espelho.texto(ui, &painter, pos_det, g_det, cd);
-        espelho.texto(ui, &painter, pos_grande, g_grande, cg);
+        let h = rect.height();
+        // Título escolhido pelo operador (ex.: "TEMPO DE ENTREVISTA", o nome do
+        // convidado...). Vazio = sem título.
+        let titulo = self.cfg.titulo_cronometro.trim().to_string();
+        let linhas: Vec<(std::sync::Arc<egui::Galley>, Color32)> = [
+            (!titulo.is_empty()).then(|| {
+                let fonte = FontId::proportional((h * 0.07).max(12.0));
+                (
+                    painter.layout_no_wrap(titulo, fonte, cor_titulo),
+                    cor_titulo,
+                )
+            }),
+            Some((
+                painter.layout_no_wrap(
+                    grande,
+                    FontId::monospace((h * 0.34).min(rect.width() * 0.2)),
+                    cor_grande,
+                ),
+                cor_grande,
+            )),
+            detalhe.map(|d| {
+                let fonte = FontId::proportional((h * 0.045).max(10.0));
+                (painter.layout_no_wrap(d, fonte, cor_titulo), cor_titulo)
+            }),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        let total: f32 = linhas.iter().map(|(g, _)| g.size().y).sum();
+        let mut y = rect.center().y - total / 2.0;
+        for (g, c) in linhas {
+            let pos = egui::pos2(rect.center().x - g.size().x / 2.0, y);
+            y += g.size().y;
+            espelho.texto(ui, &painter, pos, g, c);
+        }
         if self.crono_entrevista.rodando() {
             ui.ctx().request_repaint_after(Duration::from_millis(250));
+        }
+    }
+
+    /// Sugestão de título com o entrevistado do bloco atual (ex.: o bloco
+    /// "ENTR Maria Souza" vira "ENTREVISTA: MARIA SOUZA").
+    fn sugestao_entrevistado(&self) -> Option<String> {
+        let seg = self
+            .medidas
+            .bloco_atual(self.rolagem_em)
+            .and_then(|i| self.roteiro.segmentos.get(i))
+            .filter(|s| s.tipo == Tipo::Entrevistado)?;
+        let nome = seg.titulo.trim();
+        let nome = nome
+            .strip_prefix("ENTR ")
+            .or_else(|| nome.strip_prefix("Entr "))
+            .unwrap_or(nome)
+            .trim();
+        (!nome.is_empty()).then(|| format!("ENTREVISTA: {}", nome.to_uppercase()))
+    }
+
+    /// Janela para trocar o título do cronômetro: campo grande e legível,
+    /// atalhos prontos e os últimos títulos usados.
+    pub(super) fn janela_titulo_cronometro(&mut self, ctx: &egui::Context) {
+        if !self.editando_titulo {
+            return;
+        }
+        let p = self.p();
+        let mut fechar = false;
+        let mut sugestoes: Vec<(String, String)> = Vec::new(); // (rótulo, valor)
+        if let Some(s) = self.sugestao_entrevistado() {
+            sugestoes.push((s.clone(), s));
+        }
+        for t in ["TEMPO DE ENTREVISTA", "INTERVALO", "AO VIVO"] {
+            if !sugestoes.iter().any(|(_, v)| v == t) {
+                sugestoes.push((t.to_string(), t.to_string()));
+            }
+        }
+        sugestoes.push(("Sem título".to_string(), String::new()));
+        let recentes: Vec<String> = self
+            .cfg
+            .titulos_recentes
+            .iter()
+            .filter(|t| !sugestoes.iter().any(|(_, v)| v == *t))
+            .cloned()
+            .collect();
+
+        let resp =
+            egui::Modal::new(egui::Id::unique("sintonia-titulo-cronometro")).show(ctx, |ui| {
+                ui.set_width(520.0);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Título do cronômetro")
+                            .font(tema::titulo(20.0))
+                            .color(p.texto),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if icones::botao(ui, Icone::Fechar, 28.0)
+                            .on_hover_text("Fechar (Esc)")
+                            .clicked()
+                        {
+                            fechar = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new("Aparece em cima do tempo, na tela do apresentador.")
+                        .color(p.texto_fraco),
+                );
+                ui.add_space(10.0);
+                let campo = ui.add(
+                    egui::TextEdit::singleline(&mut self.cfg.titulo_cronometro)
+                        .font(FontId::proportional(20.0))
+                        .hint_text("sem título")
+                        .desired_width(f32::INFINITY)
+                        .margin(egui::vec2(10.0, 8.0)),
+                );
+                if !campo.has_focus() && !campo.lost_focus() {
+                    campo.request_focus();
+                }
+                if campo.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                    fechar = true;
+                }
+                ui.add_space(12.0);
+                ui.label(
+                    RichText::new("ATALHOS")
+                        .size(10.5)
+                        .color(p.texto_mais_fraco),
+                );
+                ui.horizontal_wrapped(|ui| {
+                    for (rotulo, valor) in &sugestoes {
+                        let ativo = self.cfg.titulo_cronometro.trim() == valor.as_str();
+                        if ui
+                            .add(
+                                egui::Button::new(RichText::new(rotulo).font(tema::forte(13.5)))
+                                    .selected(ativo)
+                                    .min_size(Vec2::new(0.0, 30.0)),
+                            )
+                            .clicked()
+                        {
+                            self.cfg.titulo_cronometro = valor.clone();
+                            fechar = true;
+                        }
+                    }
+                });
+                if !recentes.is_empty() {
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new("USADOS POR ÚLTIMO")
+                            .size(10.5)
+                            .color(p.texto_mais_fraco),
+                    );
+                    ui.horizontal_wrapped(|ui| {
+                        for t in &recentes {
+                            if ui
+                                .add(
+                                    egui::Button::new(RichText::new(t).size(13.5))
+                                        .min_size(Vec2::new(0.0, 28.0)),
+                                )
+                                .clicked()
+                            {
+                                self.cfg.titulo_cronometro = t.clone();
+                                fechar = true;
+                            }
+                        }
+                    });
+                }
+                ui.add_space(14.0);
+                let largura = ui.available_width();
+                if ui
+                    .add_sized(
+                        [largura, 36.0],
+                        egui::Button::new(
+                            RichText::new("Pronto")
+                                .font(tema::forte(15.0))
+                                .color(Color32::WHITE),
+                        )
+                        .fill(p.vermelho),
+                    )
+                    .clicked()
+                {
+                    fechar = true;
+                }
+            });
+        if fechar || resp.should_close() {
+            self.editando_titulo = false;
+            // Guarda nos recentes (sem repetir, no máximo 6).
+            let t = self.cfg.titulo_cronometro.trim().to_string();
+            if !t.is_empty() {
+                self.cfg.titulos_recentes.retain(|r| r != &t);
+                self.cfg.titulos_recentes.insert(0, t);
+                self.cfg.titulos_recentes.truncate(6);
+            }
         }
     }
 }

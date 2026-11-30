@@ -113,6 +113,8 @@ pub struct EspelhoResumo {
     pub titulo: String,
     pub data: String,
     pub programa: String,
+    /// Só o nome do programa (sem a sigla), ex.: "Sucesso no Campo".
+    pub nome_programa: String,
     pub horario: String,
     pub itens: usize,
 }
@@ -130,19 +132,60 @@ impl EspelhoResumo {
                 nome
             }
         };
+        let nome_programa = {
+            let nome = s(v, "programaNome");
+            if nome.trim().is_empty() {
+                s(v, "programaSigla")
+            } else {
+                nome
+            }
+        };
         Self {
             id: s(v, "id"),
             titulo: s(v, "titulo"),
             data: s(v, "data"),
             programa,
+            nome_programa,
             horario: s(v, "horarioPrograma"),
             itens: v.get("itens").and_then(Value::as_array).map_or(0, Vec::len),
+        }
+    }
+
+    /// O título do espelho sem o "ESPELHO DO PROGRAMA:" do começo — ou nada,
+    /// se só repete o nome do programa.
+    pub fn titulo_extra(&self) -> Option<String> {
+        let t = sem_prefixo(&self.titulo);
+        (!t.is_empty() && !t.eq_ignore_ascii_case(&self.nome_programa)).then_some(t)
+    }
+
+    /// Nome para mostrar: o do programa; sem ele, o título limpo.
+    pub fn nome(&self) -> String {
+        if !self.nome_programa.trim().is_empty() {
+            return self.nome_programa.trim().to_string();
+        }
+        let t = sem_prefixo(&self.titulo);
+        if t.is_empty() {
+            "Espelho".to_string()
+        } else {
+            t
         }
     }
 
     /// Data no formato brasileiro (dd/mm/aaaa).
     pub fn data_br(&self) -> String {
         data_br(&self.data)
+    }
+}
+
+/// Tira o "ESPELHO DO PROGRAMA:" (título automático do Sintonia) do começo.
+fn sem_prefixo(titulo: &str) -> String {
+    let t = titulo.trim();
+    let prefixo = "ESPELHO DO PROGRAMA:";
+    match t.get(..prefixo.len()) {
+        Some(inicio) if inicio.eq_ignore_ascii_case(prefixo) => {
+            t[prefixo.len()..].trim().to_string()
+        }
+        _ => t.to_string(),
     }
 }
 
@@ -189,11 +232,8 @@ impl Roteiro {
                 duracao: s(item, "duracao"),
             });
         }
-        let titulo = if resumo.titulo.is_empty() {
-            format!("Espelho {}", resumo.data_br())
-        } else {
-            format!("{} — {}", resumo.titulo, resumo.data_br())
-        };
+        // Só o nome do programa e a data (sem "ESPELHO DO PROGRAMA:").
+        let titulo = format!("{} — {}", resumo.nome(), resumo.data_br());
         Self {
             origem: Origem::Espelho {
                 id: resumo.id,
@@ -328,6 +368,20 @@ mod tests {
         assert_eq!(r.segmentos[2].titulo, "ENCERRAMENTO");
         assert_eq!(r.duracao_total(), 210);
         assert!(r.titulo.contains("27/11/2026"));
+        assert_eq!(r.titulo, "SUCESSO NO CAMPO — 27/11/2026", "sem o prefixo");
+        let com_nome = Roteiro::do_espelho(&json!({
+            "titulo": "ESPELHO DO PROGRAMA: SUCESSO NO CAMPO", "programaNome": "Sucesso no Campo",
+            "programaSigla": "SUCA", "data": "2026-11-27", "itens": []
+        }));
+        assert_eq!(com_nome.titulo, "Sucesso no Campo — 27/11/2026");
+        let resumo = EspelhoResumo::de(
+            &json!({"titulo": "ESPELHO DO PROGRAMA: SUCESSO NO CAMPO", "programaNome": "Sucesso no Campo"}),
+        );
+        assert_eq!(
+            resumo.titulo_extra(),
+            None,
+            "título que só repete o programa não aparece"
+        );
     }
 
     #[test]

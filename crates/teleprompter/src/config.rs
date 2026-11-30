@@ -68,6 +68,11 @@ pub struct Settings {
     /// Cronômetro da entrevista: `false` = só rodando (conta para cima);
     /// `true` = com tempo (regressivo a partir da duração).
     pub entrevista_com_tempo: bool,
+    /// Título em cima do cronômetro grande (ex.: "TEMPO DE ENTREVISTA",
+    /// "INTERVALO", o nome do convidado). Vazio = sem título.
+    pub titulo_cronometro: String,
+    /// Últimos títulos usados no cronômetro (para reaproveitar com um clique).
+    pub titulos_recentes: Vec<String>,
 
     /// Barra de baixo recolhida (só o essencial numa linha).
     pub barra_recolhida: bool,
@@ -123,6 +128,8 @@ impl Default for Settings {
             palavras_por_minuto: 150,
             crono_automatico: true,
             entrevista_com_tempo: false,
+            titulo_cronometro: "TEMPO DE ENTREVISTA".into(),
+            titulos_recentes: Vec::new(),
             barra_recolhida: false,
             lateral_recolhida: false,
             renderizador: Renderizador::OpenGl,

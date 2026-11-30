@@ -25,6 +25,7 @@ pub enum Icone {
     Lixeira,
     Usuario,
     Espelhar,
+    Lapis,
 }
 
 /// Desenha o ícone ocupando o quadrado `r`.
@@ -148,6 +149,18 @@ pub fn desenhar(ui: &Ui, r: Rect, icone: Icone, cor: Color32) {
                 vec![pt(0.1, -0.28), pt(0.44, 0.0), pt(0.1, 0.28)],
                 Stroke::new(traco.width * 0.8, cor),
             ));
+        }
+        Icone::Lapis => {
+            // Lápis inclinado: corpo, ponta e a linha onde se escreve.
+            p.line_segment(
+                [pt(-0.22, 0.22), pt(0.26, -0.26)],
+                Stroke::new(traco.width * 1.6, cor),
+            );
+            p.add(triangulo([pt(-0.3, 0.3), pt(-0.26, 0.13), pt(-0.13, 0.26)]));
+            p.line_segment(
+                [pt(-0.38, 0.4), pt(0.38, 0.4)],
+                Stroke::new(traco.width * 0.7, cor),
+            );
         }
         Icone::Mais => {
             p.line_segment([pt(-0.3, 0.0), pt(0.3, 0.0)], traco);

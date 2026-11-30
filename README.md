@@ -18,25 +18,28 @@ Prints da versão atual, numa tela de 1366 × 768.
 | | |
 |---|---|
 | ![Entrada](docs/tela-login.png) **Entrada** — mesmo login do Sintonia, com a situação do servidor | ![Abrir espelho](docs/tela-seletor-espelho.png) **Abrir espelho** — escolha o dia e o programa e veja os itens antes |
-| ![Operador](docs/tela-operador.png) **Operador** — roteiro, prévia e controles | ![Recolhido](docs/tela-recolhida.png) **Recolhido** — as setinhas deixam a prévia quase na tela toda |
-| ![Apresentador espelhado](docs/tela-apresentador-espelhada.png) **Apresentador** — texto espelhado para o vidro | ![Só cronômetro](docs/tela-so-cronometro.png) **Só cronômetro** — tempo de entrevista no meio da tela |
-| ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — monitor e espelhamento | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
+| ![Operador](docs/tela-operador.png) **Operador** — espelho, prévia e controles | ![Recolhido](docs/tela-recolhida.png) **Recolhido** — as setinhas deixam a prévia quase na tela toda |
+| ![Apresentador espelhado](docs/tela-apresentador-espelhada.png) **Apresentador** — texto espelhado para o vidro | ![Só cronômetro](docs/tela-so-cronometro.png) **Só cronômetro** — tempo no meio da tela, com o título que você escolher |
+| ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — abrir/fechar, espelhar e escolher o monitor | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
+| ![Título do cronômetro](docs/tela-titulo-cronometro.png) **Título do cronômetro** — campo grande, atalhos e últimos usados | |
 
 ## O que ele faz
 
 ### Duas telas
-- **Operador**: roteiro (lista de blocos e edição do texto), prévia, controles
-  de rolagem e cronômetros.
+- **Operador**: painel **Espelho** (lista de blocos e edição do texto, com o
+  nome do programa e a data em cima), prévia, controles de rolagem e cronômetros.
 - **Apresentador**: só o texto, grande, no monitor do teleprompter. No menu
   **Apresentador**, clique no monitor (aparecem nome e resolução de cada um) e
-  ela abre **em tela cheia nele**; o botão **Abrir apresentador**, acima da
-  prévia, abre direto no monitor que não é o do operador.
+  ela abre **em tela cheia nele**; o botão vermelho **Abrir tela do
+  apresentador**, no alto desse menu, abre direto no monitor que não é o do
+  operador (e vira **Fechar** quando ela está aberta).
 - A **prévia** já assume o tamanho e a orientação do monitor escolhido —
   inclusive monitor em pé (retrato) —, então a quebra de linhas é a mesma do
-  teleprompter. Marque **ver espelhado** para ela mostrar exatamente o que vai
-  para o vidro.
-- **Espelhar** (em cima da prévia ou no menu Apresentador) inverte o texto para
-  o vidro do teleprompter; também dá para inverter na vertical.
+  teleprompter. Marque **Prévia espelhada também** (menu Apresentador) para ela
+  mostrar exatamente o que vai para o vidro.
+- **Espelhar** (menu Apresentador) inverte o texto para o vidro do
+  teleprompter; também dá para inverter na vertical. A prévia fica livre, sem
+  botões em cima.
 
 ### Integrado ao Sintonia
 - **Entrada** com o mesmo usuário e senha do Sintonia e as mesmas permissões:
@@ -77,6 +80,11 @@ Prints da versão atual, numa tela de 1366 × 768.
   tempo** (regressivo; a duração vem sozinha quando o bloco é um entrevistado do
   espelho). Fica verde, âmbar no último minuto e, quando estoura, a tela
   **pisca em vermelho** mostrando o tempo a mais (ex.: +00:15).
+- **Título do cronômetro**: o texto em cima do tempo (padrão "TEMPO DE
+  ENTREVISTA") pode ser trocado. Clique no botão com o lápis, na barra de baixo:
+  abre uma janela com campo grande e atalhos — o nome do entrevistado do bloco
+  atual (ex.: "ENTREVISTA: MARIA SOUZA"), "INTERVALO", "AO VIVO", **Sem título**
+  — e os títulos usados por último.
 - **Só o cronômetro**: na tela de entrada, abre direto a tela do apresentador
   com o cronômetro, sem login e sem texto.
 
@@ -92,7 +100,7 @@ Prints da versão atual, numa tela de 1366 × 768.
   do site.
 - **Telas pequenas** (ex.: 1366 × 768): a janela abre maximizada e a barra de
   baixo fica mais enxuta; as **setinhas** recolhem a barra de baixo e o painel
-  do roteiro. **F11** deixa a janela do operador em tela cheia.
+  do espelho. **F11** deixa a janela do operador em tela cheia.
 - **Computadores simples**: o padrão é o renderizador **OpenGL**, mais leve
   (dá para trocar em Formatação → Desempenho).
 

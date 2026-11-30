@@ -39,10 +39,10 @@ sintonia-teleprompter/
 │               ├── rede.rs            respostas do servidor, renovação da sessão
 │               ├── documento.rs       abrir/salvar roteiro (espelho, TXT)
 │               ├── controle.rs        rolagem, velocidade, passar rápido, teclado e mouse
-│               ├── cronometros.rs     cronômetros e tela só cronômetro
-│               ├── menu.rs            barra de cima
+│               ├── cronometros.rs     cronômetros, tela só cronômetro e título do cronômetro
+│               ├── menu.rs            barra de cima (menu Apresentador: abrir/fechar, espelhar, monitor)
 │               ├── transporte.rs      barra de baixo
-│               ├── painel_roteiro.rs  lista de blocos e edição
+│               ├── painel_roteiro.rs  painel "Espelho": lista de blocos e edição
 │               ├── formatacao.rs      formatação e predefinições
 │               ├── previa.rs          prévia da tela do apresentador
 │               ├── apresentador.rs    janela do apresentador, escolha do monitor, F11

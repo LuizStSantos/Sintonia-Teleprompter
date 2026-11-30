@@ -65,15 +65,52 @@ impl App {
             });
             ui.menu_button("Apresentador", |ui| {
                 ui.set_width(320.0);
-                ui.label(RichText::new("Em qual tela vai o texto do apresentador?").font(tema::forte(13.0)));
+                // Abrir / fechar a tela do apresentador.
+                let (txt, fundo, cor_txt) = if self.apresentador_aberto {
+                    ("Fechar tela do apresentador", p.panel_2, p.texto)
+                } else {
+                    ("Abrir tela do apresentador", p.vermelho, Color32::WHITE)
+                };
+                if icones::botao_com(
+                    ui,
+                    Icone::TelaCheia,
+                    Some(RichText::new(txt).font(tema::forte(13.5)).color(cor_txt)),
+                    Vec2::new(ui.available_width(), 32.0),
+                    Some(fundo),
+                    Some(cor_txt),
+                )
+                .on_hover_text("Abre em tela cheia no monitor escolhido abaixo (ou no que não é o do operador)")
+                .clicked()
+                {
+                    self.alternar_apresentador();
+                    ui.close();
+                }
+                // Espelhar para o vidro do teleprompter.
+                let ligado = self.cfg.espelhar_horizontal;
+                if icones::botao_com(
+                    ui,
+                    Icone::Espelhar,
+                    Some(
+                        RichText::new(if ligado { "Espelhado (clique para desligar)" } else { "Espelhar (vidro do teleprompter)" })
+                            .font(tema::forte(13.5))
+                            .color(if ligado { p.vermelho } else { p.texto }),
+                    ),
+                    Vec2::new(ui.available_width(), 32.0),
+                    Some(if ligado { p.vermelho.gamma_multiply(0.2) } else { p.panel_2 }),
+                    Some(if ligado { p.vermelho } else { p.texto }),
+                )
+                .on_hover_text("Inverte o texto na tela do apresentador, para ler no vidro")
+                .clicked()
+                {
+                    self.cfg.espelhar_horizontal = !ligado;
+                }
+                ui.checkbox(&mut self.cfg.espelhar_vertical, "Inverter vertical");
+                ui.checkbox(&mut self.cfg.previa_espelhada, "Prévia espelhada também (ver como no vidro)");
+                ui.separator();
+                ui.label(RichText::new("Em qual monitor?").font(tema::forte(13.0)));
                 ui.label(RichText::new("Clique no monitor: a tela já abre em tela cheia nele.").size(11.5).color(p.texto_mais_fraco));
                 ui.add_space(4.0);
                 self.seletor_monitor(ui);
-                ui.separator();
-                ui.label(RichText::new("Espelhamento (vidro do teleprompter)").font(tema::forte(13.0)));
-                ui.checkbox(&mut self.cfg.espelhar_horizontal, "Espelhar horizontal");
-                ui.checkbox(&mut self.cfg.espelhar_vertical, "Inverter vertical");
-                ui.checkbox(&mut self.cfg.previa_espelhada, "Prévia espelhada também");
             });
             ui.menu_button("Predefinições", |ui| {
                 if self.cfg.predefinicoes.is_empty() {

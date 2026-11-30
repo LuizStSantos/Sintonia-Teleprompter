@@ -258,11 +258,15 @@ impl App {
                                                         .font(tema::forte(14.5))
                                                         .color(p.texto),
                                                     );
-                                                    ui.label(
-                                                        RichText::new(&r.titulo)
-                                                            .size(12.0)
-                                                            .color(p.texto_fraco),
-                                                    );
+                                                    // Subtítulo só se o espelho tiver um título próprio
+                                                    // (não o "ESPELHO DO PROGRAMA: ..." automático).
+                                                    if let Some(t) = r.titulo_extra() {
+                                                        ui.label(
+                                                            RichText::new(t)
+                                                                .size(12.0)
+                                                                .color(p.texto_fraco),
+                                                        );
+                                                    }
                                                     ui.label(
                                                         RichText::new(format!(
                                                             "{} itens{}",
@@ -307,13 +311,9 @@ impl App {
                         let Some((r, v)) = marcado else { return };
                         let roteiro = Roteiro::do_espelho(v);
                         ui.label(
-                            RichText::new(if r.programa.is_empty() {
-                                &r.titulo
-                            } else {
-                                &r.programa
-                            })
-                            .font(tema::titulo(18.0))
-                            .color(p.texto),
+                            RichText::new(r.nome())
+                                .font(tema::titulo(18.0))
+                                .color(p.texto),
                         );
                         ui.label(
                             RichText::new(format!(

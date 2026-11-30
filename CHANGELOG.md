@@ -3,6 +3,21 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 0.6.0 — 2026-11-30
+- Painel da esquerda se chama **Espelho**; em cima aparece só o **nome do
+  programa** e a data (sem "ESPELHO DO PROGRAMA:"), também no seletor e no
+  título da janela.
+- **Título do cronômetro** editável: o "TEMPO DE ENTREVISTA" pode virar outro
+  texto (ou nenhum). Um botão com lápis na barra de baixo abre uma janela com
+  campo grande, atalhos (nome do entrevistado do bloco atual, INTERVALO, AO VIVO,
+  Sem título) e os títulos usados por último. Fica salvo para a próxima vez.
+- Tela só cronômetro mostra o título em cima e, no modo Com tempo, "FALTAM · DE
+  mm:ss" embaixo.
+- Botões de cima da prévia removidos: **Abrir/Fechar tela do apresentador**,
+  **Espelhar**, inverter vertical e prévia espelhada ficam no menu
+  **Apresentador**, junto com a escolha do monitor.
+- Documentação e todos os prints refeitos (novo print da janela de título).
+
 ## 0.5.7 — 2026-11-30
 - Quadro do relógio na barra de baixo do tamanho do conteúdo (antes se esticava
   até a borda direita).

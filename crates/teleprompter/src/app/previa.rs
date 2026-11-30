@@ -6,7 +6,7 @@ impl App {
     pub(super) fn previa(&mut self, ui: &mut Ui) {
         let alvo = self.tamanho_alvo_apresentador();
         let mut disponivel = ui.available_rect_before_wrap();
-        disponivel.min.y += 26.0; // espaço para o rótulo acima da prévia
+        disponivel.min.y += 18.0; // espaço para o rótulo acima da prévia
         let proporcao = (alvo.x / alvo.y.max(1.0)).clamp(0.3, 4.0);
         let mut tam = Vec2::new(disponivel.width(), disponivel.width() / proporcao);
         if tam.y > disponivel.height() {
@@ -115,7 +115,7 @@ impl App {
             if self.apresentador_aberto {
                 "● PRÉVIA — NO AR NA TELA DO APRESENTADOR"
             } else {
-                "PRÉVIA — TELA DO APRESENTADOR FECHADA"
+                "PRÉVIA — TELA DO APRESENTADOR FECHADA (ABRA NO MENU APRESENTADOR)"
             },
             FontId::proportional(11.0),
             if self.apresentador_aberto {
@@ -124,69 +124,5 @@ impl App {
                 p.texto_mais_fraco
             },
         );
-        // Atalho: abrir/fechar a tela do apresentador (direto no monitor indicado).
-        let (txt, fundo, cor_txt) = if self.apresentador_aberto {
-            ("Fechar apresentador", p.panel_2, p.texto)
-        } else {
-            ("Abrir apresentador", p.vermelho, Color32::WHITE)
-        };
-        let area = Rect::from_min_max(
-            egui::pos2(rect.right() - 420.0, rect.top() - 28.0),
-            egui::pos2(rect.right(), rect.top() - 3.0),
-        );
-        let resp = ui
-            .scope_builder(
-                egui::UiBuilder::new()
-                    .max_rect(area)
-                    .layout(Layout::right_to_left(Align::Center)),
-                |ui| {
-                    let resp = icones::botao_com(
-                        ui,
-                        Icone::TelaCheia,
-                        Some(RichText::new(txt).size(12.5).color(cor_txt)),
-                        Vec2::new(0.0, 24.0),
-                        Some(fundo),
-                        Some(cor_txt),
-                    );
-                    // Espelhamento à vista (antes só no painel de Formatação).
-                    let ligado = self.cfg.espelhar_horizontal;
-                    if icones::botao_com(
-                        ui,
-                        Icone::Espelhar,
-                        Some(
-                            RichText::new(if ligado { "Espelhado" } else { "Espelhar" }).size(12.5),
-                        ),
-                        Vec2::new(0.0, 24.0),
-                        Some(if ligado {
-                            p.vermelho.gamma_multiply(0.25)
-                        } else {
-                            p.panel_2
-                        }),
-                        Some(if ligado { p.vermelho } else { p.texto }),
-                    )
-                    .on_hover_text(
-                        "Espelha o texto na tela do apresentador (para o vidro do teleprompter)",
-                    )
-                    .clicked()
-                    {
-                        self.cfg.espelhar_horizontal = !ligado;
-                    }
-                    ui.checkbox(
-                        &mut self.cfg.previa_espelhada,
-                        RichText::new("ver espelhado").size(12.0),
-                    )
-                    .on_hover_text(
-                        "Mostra a prévia exatamente como a tela do apresentador (espelhada)",
-                    );
-                    resp
-                },
-            )
-            .inner;
-        if resp
-            .on_hover_text("Abre a tela do apresentador em tela cheia no outro monitor (escolha o monitor no menu Apresentador)")
-            .clicked()
-        {
-            self.alternar_apresentador();
-        }
     }
 }

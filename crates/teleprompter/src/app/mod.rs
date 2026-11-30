@@ -118,6 +118,8 @@ pub struct App {
     meta_txt: String,
     /// Tela do apresentador mostrando só o cronômetro (tempo de entrevista).
     so_cronometro: bool,
+    /// Janela de editar o título do cronômetro aberta.
+    editando_titulo: bool,
     /// "Passar rápido": direção pedida neste quadro (+1 frente, -1 trás, 0 nada)
     /// e a que vale no quadro seguinte.
     turbo_pedido: f32,
@@ -234,6 +236,7 @@ impl App {
             crono: Cronometro::default(),
             meta_txt: String::new(),
             so_cronometro: false,
+            editando_titulo: false,
             turbo_pedido: 0.0,
             turbo: 0.0,
             turbo_usado: false,
@@ -388,6 +391,7 @@ impl App {
         self.janela_apresentador(&ctx);
         self.seletor_espelho(&ctx);
         self.confirmacao(&ctx);
+        self.janela_titulo_cronometro(&ctx);
         self.mostrar_aviso(&ctx);
     }
 }

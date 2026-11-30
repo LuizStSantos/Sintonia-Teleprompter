@@ -405,6 +405,28 @@ impl App {
                             .desired_width(62.0),
                     );
                 }
+                // Título: botão com o texto atual; abre uma janela grande para editar.
+                let titulo = self.cfg.titulo_cronometro.trim();
+                let mostrar = if titulo.is_empty() {
+                    "Sem título".to_string()
+                } else if titulo.chars().count() > 22 {
+                    format!("{}…", titulo.chars().take(21).collect::<String>())
+                } else {
+                    titulo.to_string()
+                };
+                if icones::botao_com(
+                    ui,
+                    Icone::Lapis,
+                    Some(RichText::new(mostrar).font(tema::forte(13.0))),
+                    Vec2::new(0.0, h - 4.0),
+                    None,
+                    None,
+                )
+                .on_hover_text("Trocar o título que aparece em cima do cronômetro grande")
+                .clicked()
+                {
+                    self.editando_titulo = true;
+                }
             });
         });
         ui.add_space(2.0);
