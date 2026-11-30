@@ -17,7 +17,7 @@ Prints da versão atual, numa tela de 1366 × 768.
 
 | | |
 |---|---|
-| ![Entrada](docs/tela-login.png) **Entrada** — mesmo login do Sintonia, com a situação do servidor | ![Abrir espelho](docs/tela-seletor-espelho.png) **Abrir espelho** — escolha o dia e o programa e veja os itens antes |
+| ![Entrada](docs/tela-login.png) **Entrada** — mesmo login do Sintonia, com a situação do servidor | ![Abrir espelho](docs/tela-seletor-espelho.png) **Abrir espelho** — cada programa com a cor da sua sigla, como no Sintonia |
 | ![Operador](docs/tela-operador.png) **Operador** — espelho, prévia e controles | ![Recolhido](docs/tela-recolhida.png) **Recolhido** — as setinhas deixam a prévia quase na tela toda |
 | ![Apresentador espelhado](docs/tela-apresentador-espelhada.png) **Apresentador** — texto espelhado para o vidro | ![Só cronômetro](docs/tela-so-cronometro.png) **Só cronômetro** — tempo no meio da tela, com o título que você escolher |
 | ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — abrir/fechar, espelhar e escolher o monitor | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
@@ -55,7 +55,10 @@ Prints da versão atual, numa tela de 1366 × 768.
 - **Sessão sem susto**: a sessão do Sintonia dura 12 horas. Se vencer no meio
   do programa, o teleprompter entra de novo sozinho e repete o que estava fazendo.
 - **Abrir espelho**: escolha o dia com ◀ ▶ (ou Hoje / Amanhã), filtre pelo
-  programa e veja os itens antes de abrir. Num dia sem espelho, aparecem os
+  programa e veja os itens antes de abrir. Cada programa aparece com o **selo
+  colorido da sigla**, na mesma cor da lista de espelhos do Sintonia (ex.:
+  SCNEWS amarelo, SUCA azul) — também no alto do painel Espelho e na barra de
+  cima, para saber de relance qual espelho está aberto. Num dia sem espelho, aparecem os
   dias mais próximos que têm.
 
 ### Rolagem e velocidade

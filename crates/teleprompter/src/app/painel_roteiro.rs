@@ -40,11 +40,21 @@ impl App {
         });
         match &self.roteiro.origem {
             // Só o nome do programa e a data (ex.: "Sucesso no Campo — 27/11/2026").
-            Origem::Espelho { titulo, .. } => ui.label(
-                RichText::new(titulo.as_str())
-                    .font(tema::forte(12.5))
-                    .color(p.texto_fraco),
-            ),
+            // Com o selo colorido da sigla, como no Sintonia.
+            Origem::Espelho { titulo, sigla, .. } => {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    if !sigla.is_empty() {
+                        Self::selo_programa(ui, sigla, p, 11.0, None);
+                    }
+                    ui.label(
+                        RichText::new(titulo.as_str())
+                            .font(tema::forte(12.5))
+                            .color(p.texto_fraco),
+                    );
+                })
+                .response
+            }
             Origem::Arquivo(p) => ui.label(
                 RichText::new(format!("Arquivo: {}", p.display()))
                     .small()

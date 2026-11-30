@@ -3,6 +3,13 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 0.6.1 — 2026-11-30
+- **Cor de cada programa** igual à do Sintonia: a sigla aparece num selo
+  colorido (ex.: SCNEWS amarelo, SUCA azul, JC verde) nos filtros e nos cartões
+  do **Abrir espelho**, no alto do painel **Espelho** e na barra de cima. A cor
+  sai da mesma conta que o site usa, então é sempre a mesma nos dois.
+- Prints atualizados.
+
 ## 0.6.0 — 2026-11-30
 - Painel da esquerda se chama **Espelho**; em cima aparece só o **nome do
   programa** e a data (sem "ESPELHO DO PROGRAMA:"), também no seletor e no

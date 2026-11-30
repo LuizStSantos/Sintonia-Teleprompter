@@ -10,6 +10,7 @@ use egui::{
     Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, FontTweak, Stroke,
     TextStyle,
 };
+use sintonia_roteiro::Tom;
 use std::sync::Arc;
 
 #[derive(Clone, Copy)]
@@ -25,6 +26,22 @@ pub struct Paleta {
     pub ambar: Color32,
     pub verde: Color32,
     pub azul: Color32,
+    /// Selos dos programas (`.badge-*` do Sintonia), na ordem de [`Tom`]:
+    /// azul, verde, âmbar, roxo, turquesa — cada um `[fundo, texto, borda]`.
+    pub selos: [[Color32; 3]; 5],
+}
+
+impl Paleta {
+    /// Cores `[fundo, texto, borda]` do selo de um programa.
+    pub fn selo(&self, tom: Tom) -> [Color32; 3] {
+        self.selos[match tom {
+            Tom::Azul => 0,
+            Tom::Verde => 1,
+            Tom::Ambar => 2,
+            Tom::Roxo => 3,
+            Tom::Turquesa => 4,
+        }]
+    }
 }
 
 const fn hex(c: u32) -> Color32 {
@@ -44,6 +61,13 @@ pub const ESCURO: Paleta = Paleta {
     ambar: hex(0xE8A93A),
     verde: hex(0x4CAF6D),
     azul: hex(0x4C8BE8),
+    selos: [
+        [hex(0x132A3E), hex(0x5FA8E8), hex(0x1E4463)],
+        [hex(0x173125), hex(0x5FD394), hex(0x25502F)],
+        [hex(0x33260F), hex(0xE8A93A), hex(0x5A4419)],
+        [hex(0x2A1F3F), hex(0xB79BF0), hex(0x443465)],
+        [hex(0x0F2F31), hex(0x4FD1C5), hex(0x1C5256)],
+    ],
 };
 
 /// `:root[data-theme="claro"]` do Sintonia.
@@ -59,6 +83,13 @@ pub const CLARO: Paleta = Paleta {
     ambar: hex(0x96650E),
     verde: hex(0x1E7A45),
     azul: hex(0x1D5FC2),
+    selos: [
+        [hex(0xDCEBFA), hex(0x1B5FA8), hex(0x9CC3EA)],
+        [hex(0xDDF3E5), hex(0x1E7A45), hex(0x9ED3B2)],
+        [hex(0xFBEFD3), hex(0x8A5A06), hex(0xE3C27E)],
+        [hex(0xEBE4FA), hex(0x5B3DB0), hex(0xC4B3EA)],
+        [hex(0xD9F2EF), hex(0x0F6F68), hex(0x9ED8D2)],
+    ],
 };
 
 pub fn paleta(claro: bool) -> Paleta {

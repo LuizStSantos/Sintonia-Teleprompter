@@ -88,6 +88,8 @@ pub enum Origem {
     Espelho {
         id: String,
         titulo: String,
+        /// Sigla do programa (ex.: "SUCA"), para o selo colorido.
+        sigla: String,
     },
 }
 
@@ -113,6 +115,8 @@ pub struct EspelhoResumo {
     pub titulo: String,
     pub data: String,
     pub programa: String,
+    /// Sigla do programa (ex.: "SUCA"); pode estar vazia.
+    pub sigla: String,
     /// Só o nome do programa (sem a sigla), ex.: "Sucesso no Campo".
     pub nome_programa: String,
     pub horario: String,
@@ -145,6 +149,7 @@ impl EspelhoResumo {
             titulo: s(v, "titulo"),
             data: s(v, "data"),
             programa,
+            sigla: s(v, "programaSigla").trim().to_string(),
             nome_programa,
             horario: s(v, "horarioPrograma"),
             itens: v.get("itens").and_then(Value::as_array).map_or(0, Vec::len),
@@ -174,6 +179,40 @@ impl EspelhoResumo {
     /// Data no formato brasileiro (dd/mm/aaaa).
     pub fn data_br(&self) -> String {
         data_br(&self.data)
+    }
+}
+
+/// Cor do selo de um programa — a mesma que o Sintonia usa na lista de
+/// espelhos (ex.: SCNEWS amarelo, SUCA azul).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tom {
+    Azul,
+    Verde,
+    Ambar,
+    Roxo,
+    Turquesa,
+}
+
+impl Tom {
+    /// Mesma conta do Sintonia (`tomDoPrograma` em `client/src/lib/espelho.js`):
+    /// `h = h * 31 + código do caractere`, em 32 bits, e o resto por 5 escolhe a
+    /// cor na ordem azul, verde, âmbar, roxo, turquesa. Assim a mesma sigla tem
+    /// sempre a mesma cor no site e no teleprompter.
+    pub fn do_programa(sigla: &str) -> Self {
+        let mut h: u32 = 0;
+        for c in sigla.chars() {
+            // `charCodeAt(0)` do JavaScript: a primeira unidade UTF-16.
+            let mut buf = [0u16; 2];
+            let codigo = c.encode_utf16(&mut buf)[0];
+            h = h.wrapping_mul(31).wrapping_add(u32::from(codigo));
+        }
+        match h % 5 {
+            0 => Tom::Azul,
+            1 => Tom::Verde,
+            2 => Tom::Ambar,
+            3 => Tom::Roxo,
+            _ => Tom::Turquesa,
+        }
     }
 }
 
@@ -238,6 +277,7 @@ impl Roteiro {
             origem: Origem::Espelho {
                 id: resumo.id,
                 titulo: titulo.clone(),
+                sigla: resumo.sigla,
             },
             titulo,
             segmentos,
@@ -350,6 +390,19 @@ mod tests {
     use super::*;
     use crate::{decodificar_txt, trechos_destaque};
     use serde_json::json;
+
+    #[test]
+    fn cor_do_programa_igual_ao_sintonia() {
+        // Valores conferidos com a função tomDoPrograma do Sintonia.
+        assert_eq!(Tom::do_programa("SCNEWS"), Tom::Ambar);
+        assert_eq!(Tom::do_programa("SUCA"), Tom::Azul);
+        assert_eq!(Tom::do_programa("JC"), Tom::Verde);
+        assert_eq!(Tom::do_programa(""), Tom::Azul);
+        assert_eq!(Tom::do_programa("SBT"), Tom::Roxo);
+        assert_eq!(Tom::do_programa("XYZ123ÁÉ"), Tom::Turquesa);
+        // Sigla longa: a conta passa de 32 bits e precisa "dar a volta" igual.
+        assert_eq!(Tom::do_programa("JORNAL DA MANHÃ"), Tom::Ambar);
+    }
 
     #[test]
     fn espelho_vira_roteiro() {

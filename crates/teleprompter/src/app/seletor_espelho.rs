@@ -23,7 +23,11 @@ impl App {
             .map(|v| (EspelhoResumo::de(v), v))
             .filter(|(r, _)| r.data == iso)
             .collect();
-        let mut programas: Vec<String> = do_dia.iter().map(|(r, _)| r.programa.clone()).collect();
+        // (programa, sigla) de cada programa do dia, para os filtros.
+        let mut programas: Vec<(String, String)> = do_dia
+            .iter()
+            .map(|(r, _)| (r.programa.clone(), r.sigla.clone()))
+            .collect();
         programas.sort();
         programas.dedup();
         let mut lista: Vec<(EspelhoResumo, Value)> = do_dia
@@ -162,9 +166,16 @@ impl App {
                     {
                         self.filtro_programa = None;
                     }
-                    for prog in &programas {
+                    // Cada programa com o selo colorido da sigla, como no Sintonia.
+                    for (prog, sigla) in &programas {
                         let ativo = self.filtro_programa.as_ref() == Some(prog);
-                        if ui.selectable_label(ativo, prog).clicked() {
+                        let resp = if sigla.is_empty() {
+                            ui.selectable_label(ativo, prog)
+                        } else {
+                            ui.add_space(2.0);
+                            Self::selo_programa(ui, sigla, p, 12.5, Some(ativo)).on_hover_text(prog)
+                        };
+                        if resp.clicked() {
                             self.filtro_programa = if ativo { None } else { Some(prog.clone()) };
                         }
                     }
@@ -249,15 +260,26 @@ impl App {
                                                     .color(p.ambar),
                                                 );
                                                 ui.vertical(|ui| {
-                                                    ui.label(
-                                                        RichText::new(if r.programa.is_empty() {
-                                                            "Sem programa"
-                                                        } else {
-                                                            &r.programa
-                                                        })
-                                                        .font(tema::forte(14.5))
-                                                        .color(p.texto),
-                                                    );
+                                                    ui.horizontal(|ui| {
+                                                        ui.spacing_mut().item_spacing.x = 8.0;
+                                                        ui.label(
+                                                            RichText::new(
+                                                                if r.nome_programa.trim().is_empty()
+                                                                {
+                                                                    "Sem programa".to_string()
+                                                                } else {
+                                                                    r.nome()
+                                                                },
+                                                            )
+                                                            .font(tema::forte(14.5))
+                                                            .color(p.texto),
+                                                        );
+                                                        if !r.sigla.is_empty() {
+                                                            Self::selo_programa(
+                                                                ui, &r.sigla, p, 11.0, None,
+                                                            );
+                                                        }
+                                                    });
                                                     // Subtítulo só se o espelho tiver um título próprio
                                                     // (não o "ESPELHO DO PROGRAMA: ..." automático).
                                                     if let Some(t) = r.titulo_extra() {
@@ -310,11 +332,17 @@ impl App {
                     |ui| {
                         let Some((r, v)) = marcado else { return };
                         let roteiro = Roteiro::do_espelho(v);
-                        ui.label(
-                            RichText::new(r.nome())
-                                .font(tema::titulo(18.0))
-                                .color(p.texto),
-                        );
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 10.0;
+                            ui.label(
+                                RichText::new(r.nome())
+                                    .font(tema::titulo(18.0))
+                                    .color(p.texto),
+                            );
+                            if !r.sigla.is_empty() {
+                                Self::selo_programa(ui, &r.sigla, p, 12.5, None);
+                            }
+                        });
                         ui.label(
                             RichText::new(format!(
                                 "{} · {} · {}",

@@ -206,6 +206,11 @@ impl App {
                 }
                 let titulo = if self.editado { format!("{} •", self.roteiro.titulo) } else { self.roteiro.titulo.clone() };
                 ui.label(RichText::new(titulo).color(p.texto_fraco));
+                if let Origem::Espelho { sigla, .. } = &self.roteiro.origem
+                    && !sigla.is_empty()
+                {
+                    Self::selo_programa(ui, sigla, p, 11.0, None);
+                }
             });
         });
     }

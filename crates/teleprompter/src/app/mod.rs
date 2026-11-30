@@ -30,7 +30,7 @@ use login::EstadoLogin;
 use serde_json::Value;
 use sintonia_api::{Api, Comando, FalhaLogin, Resposta, Usuario};
 use sintonia_roteiro::tempo::{Cronometro, fmt_tempo, parse_duracao};
-use sintonia_roteiro::{EspelhoResumo, Origem, Roteiro, Segmento, Tipo, decodificar_txt};
+use sintonia_roteiro::{EspelhoResumo, Origem, Roteiro, Segmento, Tipo, Tom, decodificar_txt};
 use std::time::{Duration, Instant};
 
 const ID_APRESENTADOR: &str = "sintonia-apresentador";
@@ -280,6 +280,43 @@ impl App {
         );
         painter.galley(caixa.min + Vec2::new(5.0, 2.0), g, cor);
         caixa.width()
+    }
+
+    /// Selo colorido com a sigla do programa — a mesma cor da lista de espelhos
+    /// do Sintonia (ex.: SCNEWS amarelo, SUCA azul). Com `ativo` é um botão de
+    /// filtro (`Some(true)` reforça a borda); com `None`, só mostra.
+    fn selo_programa(
+        ui: &mut Ui,
+        sigla: &str,
+        p: Paleta,
+        tamanho: f32,
+        ativo: Option<bool>,
+    ) -> egui::Response {
+        let [fundo, texto, borda] = p.selo(Tom::do_programa(sigla));
+        let g = ui
+            .painter()
+            .layout_no_wrap(sigla.to_string(), tema::forte(tamanho), texto);
+        let folga = Vec2::new(tamanho * 0.8, tamanho * 0.3);
+        let sentido = if ativo.is_some() {
+            Sense::click()
+        } else {
+            Sense::hover()
+        };
+        let (caixa, resp) = ui.allocate_exact_size(g.size() + folga * 2.0, sentido);
+        let contorno = if ativo == Some(true) {
+            egui::Stroke::new(2.0, texto)
+        } else {
+            egui::Stroke::new(1.0, borda)
+        };
+        ui.painter().rect(
+            caixa,
+            caixa.height() / 2.0,
+            fundo,
+            contorno,
+            egui::StrokeKind::Inside,
+        );
+        ui.painter().galley(caixa.min + folga, g, texto);
+        resp
     }
 
     fn p(&self) -> Paleta {

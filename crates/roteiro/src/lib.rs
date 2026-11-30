@@ -14,5 +14,5 @@ pub mod tempo;
 mod txt;
 
 pub use destaque::trechos_destaque;
-pub use roteiro::{EspelhoResumo, Origem, Roteiro, Segmento, Tipo, data_br};
+pub use roteiro::{EspelhoResumo, Origem, Roteiro, Segmento, Tipo, Tom, data_br};
 pub use txt::decodificar_txt;

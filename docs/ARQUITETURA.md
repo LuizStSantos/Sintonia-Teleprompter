@@ -11,7 +11,7 @@ sintonia-teleprompter/
 │   ├── roteiro/               sintonia-roteiro — lógica pura, sem interface
 │   │   └── src/
 │   │       ├── lib.rs         API pública do crate
-│   │       ├── roteiro.rs     Roteiro, Segmento, Tipo; Espelho → blocos; TXT ↔ blocos
+│   │       ├── roteiro.rs     Roteiro, Segmento, Tipo, Tom (cor do programa); Espelho → blocos; TXT ↔ blocos
 │   │       ├── txt.rs         formato TXT: laudas "//" (Apotec), UTF-8 / Windows-1252
 │   │       ├── destaque.rs    trechos em destaque entre << e >>
 │   │       └── tempo.rs       Cronometro, fmt_tempo, parse_duracao
