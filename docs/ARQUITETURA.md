@@ -83,9 +83,11 @@ sintonia-teleprompter/
    `Medidas` (início de cada bloco, em "em"). A prévia usa a mesma função com
    `escala = largura da prévia / largura do apresentador`, então a quebra de
    linhas é idêntica nas duas telas.
-5. **Rolagem**: `rolagem_em += (velocidade/100)^1,5 × 8 × dt` a cada quadro
-   (100 % = 8 em/s), com `dt` medido no relógio real; "passar rápido" usa
-   20 em/s enquanto o botão é segurado. Só o texto do teleprompter é posicionado
+5. **Rolagem**: `rolagem_em += sentido × (velocidade/100)^1,5 × 8 × dt` a cada
+   quadro (100 % = 8 em/s), com `dt` medido no relógio real. `sentido` é +1
+   (subindo) ou -1 (descendo): ↑/↓ e o arrasto do mouse para cima/baixo começam
+   a rolagem naquele sentido e ela continua ao soltar, como no Apotec; um clique
+   ou Espaço para. "Passar rápido" usa 20 em/s enquanto o botão é segurado. Só o texto do teleprompter é posicionado
    em frações de pixel (malha própria em `Espelho::texto`), para não andar "em
    degraus"; o resto da interface fica alinhado ao pixel, nítido.
 6. **Gravar no Sintonia**: busca o espelho atual, troca só o `texto` dos itens

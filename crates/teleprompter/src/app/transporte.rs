@@ -292,15 +292,14 @@ impl App {
                 }
             });
 
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                Self::cartao(ui, p, "Agora · leitura", denso, |ui| {
-                    ui.label(mono(chrono::Local::now().format("%H:%M:%S").to_string(), tam_mono, p.texto));
-                    ui.label(mono(fmt_tempo(self.leitura_restante()), 15.0, p.azul)).on_hover_text(format!(
-                        "Leitura que falta (estimada): {} palavras a {} palavras/min",
-                        self.roteiro.palavras(),
-                        self.cfg.palavras_por_minuto
-                    ));
-                });
+            // Relógio: do tamanho do conteúdo (antes se esticava até a borda).
+            Self::cartao(ui, p, "Agora · leitura", denso, |ui| {
+                ui.label(mono(chrono::Local::now().format("%H:%M:%S").to_string(), tam_mono, p.texto));
+                ui.label(mono(fmt_tempo(self.leitura_restante()), 15.0, p.azul)).on_hover_text(format!(
+                    "Leitura que falta (estimada): {} palavras a {} palavras/min",
+                    self.roteiro.palavras(),
+                    self.cfg.palavras_por_minuto
+                ));
             });
         });
         ui.add_space(if denso { 4.0 } else { 6.0 });
