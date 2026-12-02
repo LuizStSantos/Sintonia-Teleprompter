@@ -333,7 +333,7 @@ impl App {
                                 ui.add_space(8.0);
                                 let w = ui.available_width();
                                 if ui
-                                    .add_sized([w, 32.0], egui::Button::new("Sem login (modo manual, só TXT)"))
+                                    .add_sized([w, 32.0], egui::Button::new("Sem login"))
                                     .on_hover_text("Abre o teleprompter para usar arquivos TXT ou digitar o texto, sem o Sintonia")
                                     .clicked()
                                 {

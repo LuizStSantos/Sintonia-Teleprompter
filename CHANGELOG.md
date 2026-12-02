@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 0.6.3 — 2026-12-02
+- Botão da tela de entrada agora diz só **"Sem login"**.
+
 ## 0.6.2 — 2026-12-02
 - Tela de entrada mais simples: só o **login do Sintonia** ou o **modo manual**
   ("Sem login (modo manual, só TXT)"). O botão "Só o cronômetro" saiu; a tela só
