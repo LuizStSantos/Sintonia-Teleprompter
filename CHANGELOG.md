@@ -3,6 +3,12 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 0.6.2 — 2026-12-02
+- Tela de entrada mais simples: só o **login do Sintonia** ou o **modo manual**
+  ("Sem login (modo manual, só TXT)"). O botão "Só o cronômetro" saiu; a tela só
+  cronômetro continua na barra de baixo (ou F7), com ou sem login.
+- Print da tela de entrada atualizado.
+
 ## 0.6.1 — 2026-11-30
 - **Cor de cada programa** igual à do Sintonia: a sigla aparece num selo
   colorido (ex.: SCNEWS amarelo, SUCA azul, JC verde) nos filtros e nos cartões

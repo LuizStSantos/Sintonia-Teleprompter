@@ -17,7 +17,7 @@ Prints da versão atual, numa tela de 1366 × 768.
 
 | | |
 |---|---|
-| ![Entrada](docs/tela-login.png) **Entrada** — mesmo login do Sintonia, com a situação do servidor | ![Abrir espelho](docs/tela-seletor-espelho.png) **Abrir espelho** — cada programa com a cor da sua sigla, como no Sintonia |
+| ![Entrada](docs/tela-login.png) **Entrada** — login do Sintonia ou modo manual (sem login) | ![Abrir espelho](docs/tela-seletor-espelho.png) **Abrir espelho** — cada programa com a cor da sua sigla, como no Sintonia |
 | ![Operador](docs/tela-operador.png) **Operador** — espelho, prévia e controles | ![Recolhido](docs/tela-recolhida.png) **Recolhido** — as setinhas deixam a prévia quase na tela toda |
 | ![Apresentador espelhado](docs/tela-apresentador-espelhada.png) **Apresentador** — texto espelhado para o vidro | ![Só cronômetro](docs/tela-so-cronometro.png) **Só cronômetro** — tempo no meio da tela, com o título que você escolher |
 | ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — abrir/fechar, espelhar e escolher o monitor | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
@@ -88,8 +88,8 @@ Prints da versão atual, numa tela de 1366 × 768.
   abre uma janela com campo grande e atalhos — o nome do entrevistado do bloco
   atual (ex.: "ENTREVISTA: MARIA SOUZA"), "INTERVALO", "AO VIVO", **Sem título**
   — e os títulos usados por último.
-- **Só o cronômetro**: na tela de entrada, abre direto a tela do apresentador
-  com o cronômetro, sem login e sem texto.
+- A tela só cronômetro também funciona **sem login**, no modo manual: entre
+  por **Sem login** e ligue **Só cronômetro** na barra de baixo (ou F7).
 
 ### Formatação e aparência
 - Painel **Formatação** (botão no menu de cima; fica escondido para a prévia ter

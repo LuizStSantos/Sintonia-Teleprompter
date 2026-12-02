@@ -1,5 +1,5 @@
-//! Tela de entrada: login com o usuário do Sintonia (ou uso sem login / só
-//! cronômetro), no visual do Sintonia.
+//! Tela de entrada: login com o usuário do Sintonia (ou uso sem login, no modo
+//! manual), no visual do Sintonia.
 //!
 //! - testa o endereço do servidor enquanto o operador digita;
 //! - mostra quantas tentativas restam e o tempo de bloqueio do servidor;
@@ -331,31 +331,14 @@ impl App {
                                     linha(ui, w);
                                 });
                                 ui.add_space(8.0);
-                                ui.horizontal(|ui| {
-                                    let w = (ui.available_width() - 8.0) / 2.0;
-                                    if ui
-                                        .add(egui::Button::new("Sem login (só TXT)").min_size(Vec2::new(w, 32.0)))
-                                        .on_hover_text("Abre o teleprompter para usar arquivos TXT, sem o Sintonia")
-                                        .clicked()
-                                    {
-                                        self.tela = Tela::Principal;
-                                    }
-                                    if icones::botao_com(
-                                        ui,
-                                        Icone::Cronometro,
-                                        Some(RichText::new("Só o cronômetro")),
-                                        Vec2::new(w, 32.0),
-                                        None,
-                                        None,
-                                    )
-                                        .on_hover_text("Abre a tela do apresentador já com o cronômetro grande no meio")
-                                        .clicked()
-                                    {
-                                        self.tela = Tela::Principal;
-                                        self.so_cronometro = true;
-                                        self.alternar_apresentador();
-                                    }
-                                });
+                                let w = ui.available_width();
+                                if ui
+                                    .add_sized([w, 32.0], egui::Button::new("Sem login (modo manual, só TXT)"))
+                                    .on_hover_text("Abre o teleprompter para usar arquivos TXT ou digitar o texto, sem o Sintonia")
+                                    .clicked()
+                                {
+                                    self.tela = Tela::Principal;
+                                }
                             });
                         });
                     // Faixa vermelha no topo do cartão (detalhe da identidade do Sintonia).

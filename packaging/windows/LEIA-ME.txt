@@ -6,7 +6,7 @@ SINTONIA TELEPROMPTER - Windows
    nao e assinado), clique em "Mais informacoes" > "Executar assim mesmo".
 3. Na primeira tela, informe o endereco do Sintonia (o mesmo do navegador,
    ex.: http://servidor:3001), seu usuario e senha. Deixe marcado "Lembrar
-   usuario e senha". Ou use "Sem login (so TXT)" / "So o cronometro".
+   usuario e senha". Ou use "Sem login (modo manual, so TXT)".
 4. Formatacao e Predefinicoes: botoes no menu de cima.
 5. Dois monitores: deixe o segundo como tela ESTENDIDA, abra a tela do
    apresentador, escolha o Monitor (1 = segundo) e marque "Tela cheia".
