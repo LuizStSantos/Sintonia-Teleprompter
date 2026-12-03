@@ -161,7 +161,7 @@ jobs:
 
       - name: Baixar os pacotes do build
         if: steps.versao.outputs.publicar == 'sim'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: pacotes
           merge-multiple: true
