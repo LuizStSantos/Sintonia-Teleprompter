@@ -21,6 +21,22 @@ O CI (`.github/workflows/build.yml`) roda as mesmas verificações e gera os
 executáveis de Windows, Linux e macOS em todo push. Um pull request só entra
 com o CI verde.
 
+### Testar com dois monitores (Linux, sem monitor de verdade)
+
+O Xvfb só tem um monitor. Para testar a tela do apresentador em outro monitor,
+use o Xorg com o driver dummy (`sudo apt install xserver-xorg-core
+xserver-xorg-video-dummy`), com `Driver "dummy"` e `Virtual 2732 1536` no
+`xorg.conf`, e depois:
+
+```bash
+Xorg :97 -noreset -config xorg-dummy.conf &
+export DISPLAY=:97
+xrandr --newmode 1366x768 85.25 1368 1440 1576 1784 768 771 781 798 -hsync +vsync
+xrandr --addmode DUMMY0 1366x768 && xrandr --addmode DUMMY1 1366x768
+xrandr --fb 2736x768 --output DUMMY0 --mode 1366x768 --pos 0x0 \
+       --output DUMMY1 --mode 1366x768 --pos 1368x0
+```
+
 ## Organização
 
 Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Em resumo:

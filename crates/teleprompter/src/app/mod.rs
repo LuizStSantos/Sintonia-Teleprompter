@@ -109,6 +109,8 @@ pub struct App {
     monitores_lidos: Option<Instant>,
     /// A janela do operador já foi posicionada (centralizada) ao abrir.
     janela_posicionada: bool,
+    /// Já tentou abrir a tela do apresentador sozinha, ao iniciar.
+    apresentador_automatico_feito: bool,
     /// Momento do último avanço da rolagem (o tempo real, não o estimado).
     ultimo_avanco: Option<Instant>,
     /// Reabrir a tela do apresentador no próximo quadro (troca de monitor).
@@ -232,6 +234,7 @@ impl App {
             monitores_lidos: None,
             ultimo_avanco: None,
             janela_posicionada: false,
+            apresentador_automatico_feito: false,
             reabrir_apresentador: false,
             crono: Cronometro::default(),
             meta_txt: String::new(),
@@ -439,6 +442,7 @@ impl eframe::App for App {
         self.fontes.quadro += 1;
         self.ler_monitores(frame);
         self.posicionar_janela(frame);
+        self.abrir_apresentador_ao_iniciar();
         // "Passar rápido" vale enquanto alguém segura o botão/tecla: o pedido do
         // quadro anterior vira o efeito deste.
         self.turbo = self.turbo_pedido;

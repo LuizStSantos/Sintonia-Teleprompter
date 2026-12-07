@@ -99,6 +99,10 @@ pub struct Settings {
     pub mostrar_relogio_apresentador: bool,
     pub monitor_apresentador: usize,
     pub tela_cheia_apresentador: bool,
+    /// Nome do monitor escolhido: acha o mesmo monitor mesmo se a ordem mudar.
+    pub monitor_apresentador_nome: String,
+    /// Abrir a tela do apresentador sozinha, ao iniciar, no monitor escolhido.
+    pub abrir_apresentador_ao_iniciar: bool,
 }
 
 impl Default for Settings {
@@ -141,6 +145,8 @@ impl Default for Settings {
             mostrar_relogio_apresentador: false,
             monitor_apresentador: 1,
             tela_cheia_apresentador: false,
+            monitor_apresentador_nome: String::new(),
+            abrir_apresentador_ao_iniciar: false,
         }
     }
 }

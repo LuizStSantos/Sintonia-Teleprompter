@@ -85,15 +85,49 @@ impl App {
         if self.monitores.len() < 2 {
             return None;
         }
-        let escolhido = self.cfg.monitor_apresentador;
-        if self
-            .monitores
-            .get(escolhido)
-            .is_some_and(|m| !m.do_operador)
+        if let Some(escolhido) = self.monitor_escolhido()
+            && !self.monitores[escolhido].do_operador
         {
             return Some(escolhido);
         }
         self.monitores.iter().position(|m| !m.do_operador)
+    }
+
+    /// Índice do monitor escolhido: pelo nome (se a ordem dos monitores mudou),
+    /// senão pelo número guardado.
+    pub(super) fn monitor_escolhido(&self) -> Option<usize> {
+        let nome = self.cfg.monitor_apresentador_nome.trim();
+        if !nome.is_empty()
+            && let Some(i) = self.monitores.iter().position(|m| m.nome == nome)
+        {
+            return Some(i);
+        }
+        (self.cfg.monitor_apresentador < self.monitores.len())
+            .then_some(self.cfg.monitor_apresentador)
+    }
+
+    /// Ao iniciar: com "Abrir sempre ao iniciar" ligado, abre a tela do
+    /// apresentador sozinha, em tela cheia, no monitor escolhido. Não abre se
+    /// esse monitor não estiver ligado ou for o mesmo da janela do operador
+    /// (cobriria a tela de controle).
+    pub(super) fn abrir_apresentador_ao_iniciar(&mut self) {
+        if self.apresentador_automatico_feito
+            || self.tela != Tela::Principal
+            || self.monitores.is_empty()
+        {
+            return;
+        }
+        self.apresentador_automatico_feito = true;
+        if !self.cfg.abrir_apresentador_ao_iniciar || self.apresentador_aberto {
+            return;
+        }
+        match self.monitor_escolhido() {
+            Some(i) if !self.monitores[i].do_operador => self.abrir_apresentador(Some(i)),
+            _ => self.avisar(
+                "Monitor do apresentador não encontrado — abra pelo menu Apresentador.",
+                true,
+            ),
+        }
     }
 
     /// Abre (ou move) a tela do apresentador: `Some(monitor)` = tela cheia
@@ -102,6 +136,9 @@ impl App {
         match monitor {
             Some(i) => {
                 self.cfg.monitor_apresentador = i;
+                if let Some(m) = self.monitores.get(i) {
+                    self.cfg.monitor_apresentador_nome = m.nome.clone();
+                }
                 self.cfg.tela_cheia_apresentador = true;
                 // A prévia já assume o tamanho e a orientação do monitor escolhido.
                 if let Some(m) = self.monitores.get(i) {
@@ -142,7 +179,15 @@ impl App {
             );
         }
         let mut escolha: Option<Option<usize>> = None;
+        let mut ao_iniciar: Option<usize> = None;
+        let sempre_em = self
+            .cfg
+            .abrir_apresentador_ao_iniciar
+            .then(|| self.monitor_escolhido())
+            .flatten();
         for (i, m) in self.monitores.iter().enumerate() {
+            let marcado = sempre_em == Some(i);
+            let mut caixa = Rect::NOTHING;
             let ativo = self.apresentador_aberto
                 && self.cfg.tela_cheia_apresentador
                 && self.cfg.monitor_apresentador == i;
@@ -174,51 +219,81 @@ impl App {
                             Icone::Monitor,
                             if ativo { p.vermelho } else { p.texto_fraco },
                         );
-                        ui.vertical(|ui| {
-                            ui.spacing_mut().item_spacing.y = 0.0;
-                            ui.label(
-                                RichText::new(format!("Monitor {} · {}", i + 1, m.nome))
-                                    .font(tema::forte(13.0))
-                                    .color(p.texto),
+                        // Caixinha "abrir sempre neste monitor ao iniciar", à direita.
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            let (r, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
+                            caixa = r;
+                            let quadro = r.shrink(2.0);
+                            ui.painter().rect(
+                                quadro,
+                                4.0,
+                                if marcado { p.vermelho } else { p.panel },
+                                egui::Stroke::new(
+                                    1.5,
+                                    if marcado {
+                                        p.vermelho
+                                    } else {
+                                        p.texto_mais_fraco
+                                    },
+                                ),
+                                egui::StrokeKind::Inside,
                             );
-                            ui.label(
-                                RichText::new(detalhes.join(" · "))
-                                    .size(11.5)
-                                    .color(p.texto_mais_fraco),
-                            );
+                            if marcado {
+                                let c = quadro.center();
+                                let s = quadro.width();
+                                ui.painter().add(egui::Shape::line(
+                                    vec![
+                                        c + Vec2::new(-0.28 * s, 0.0),
+                                        c + Vec2::new(-0.08 * s, 0.22 * s),
+                                        c + Vec2::new(0.3 * s, -0.22 * s),
+                                    ],
+                                    egui::Stroke::new(2.2, Color32::WHITE),
+                                ));
+                            }
+                            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                                ui.vertical(|ui| {
+                                    ui.spacing_mut().item_spacing.y = 0.0;
+                                    ui.label(
+                                        RichText::new(format!("Monitor {} · {}", i + 1, m.nome))
+                                            .font(tema::forte(13.0))
+                                            .color(p.texto),
+                                    );
+                                    ui.label(
+                                        RichText::new(detalhes.join(" · "))
+                                            .size(11.5)
+                                            .color(p.texto_mais_fraco),
+                                    );
+                                });
+                            });
                         });
                     });
                 })
                 .response
                 .interact(Sense::click());
-            let dica = if ativo {
+            let na_caixa = resp
+                .hover_pos()
+                .is_some_and(|pos| caixa.expand(3.0).contains(pos));
+            let dica = if na_caixa {
+                if marcado {
+                    "Abre sempre neste monitor ao iniciar o programa. Clique para desligar."
+                } else {
+                    "Marque para a tela do apresentador abrir sozinha, em tela cheia, \
+                     neste monitor toda vez que o programa iniciar (depois do login)."
+                }
+            } else if ativo {
                 "No ar neste monitor"
             } else {
                 "Abrir a tela do apresentador em tela cheia neste monitor"
             };
             if resp.on_hover_text(dica).clicked() {
-                escolha = Some(Some(i));
+                if na_caixa {
+                    ao_iniciar = Some(i);
+                } else {
+                    escolha = Some(Some(i));
+                }
             }
             ui.add_space(4.0);
         }
-        ui.horizontal(|ui| {
-            let em_janela = self.apresentador_aberto && !self.cfg.tela_cheia_apresentador;
-            if ui
-                .selectable_label(em_janela, "Em janela (para testar)")
-                .on_hover_text("Abre como uma janela comum, que pode ser arrastada")
-                .clicked()
-            {
-                escolha = Some(None);
-            }
-            if self.apresentador_aberto
-                && ui
-                    .button("Fechar")
-                    .on_hover_text("Fechar a tela do apresentador")
-                    .clicked()
-            {
-                self.apresentador_aberto = false;
-            }
-        });
         if self.monitores.len() == 1 {
             ui.label(
                 RichText::new("Só um monitor conectado: em tela cheia, a tela do apresentador cobre esta. Use Esc para sair.")
@@ -228,6 +303,17 @@ impl App {
         }
         if let Some(m) = escolha {
             self.abrir_apresentador(m);
+        }
+        // Caixinha: liga "abrir sempre ao iniciar" neste monitor (ou desliga, se
+        // já era ele). Só um monitor fica marcado.
+        if let Some(i) = ao_iniciar {
+            if sempre_em == Some(i) {
+                self.cfg.abrir_apresentador_ao_iniciar = false;
+            } else {
+                self.cfg.abrir_apresentador_ao_iniciar = true;
+                self.cfg.monitor_apresentador = i;
+                self.cfg.monitor_apresentador_nome = self.monitores[i].nome.clone();
+            }
         }
     }
 

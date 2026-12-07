@@ -91,7 +91,7 @@ impl App {
                     ui,
                     Icone::Espelhar,
                     Some(
-                        RichText::new(if ligado { "Espelhado (clique para desligar)" } else { "Espelhar (vidro do teleprompter)" })
+                        RichText::new("Espelhar")
                             .font(tema::forte(13.5))
                             .color(if ligado { p.vermelho } else { p.texto }),
                     ),
@@ -99,16 +99,18 @@ impl App {
                     Some(if ligado { p.vermelho.gamma_multiply(0.2) } else { p.panel_2 }),
                     Some(if ligado { p.vermelho } else { p.texto }),
                 )
-                .on_hover_text("Inverte o texto na tela do apresentador, para ler no vidro")
+                .on_hover_text(if ligado {
+                    "Espelhado (vermelho): o texto sai invertido para o vidro. Clique para desligar."
+                } else {
+                    "Inverte o texto na tela do apresentador, para ler no vidro do teleprompter"
+                })
                 .clicked()
                 {
                     self.cfg.espelhar_horizontal = !ligado;
                 }
-                ui.checkbox(&mut self.cfg.espelhar_vertical, "Inverter vertical");
-                ui.checkbox(&mut self.cfg.previa_espelhada, "Prévia espelhada também (ver como no vidro)");
                 ui.separator();
                 ui.label(RichText::new("Em qual monitor?").font(tema::forte(13.0)));
-                ui.label(RichText::new("Clique no monitor: a tela já abre em tela cheia nele.").size(11.5).color(p.texto_mais_fraco));
+                ui.label(RichText::new("Clique no monitor: a tela já abre em tela cheia nele. A caixinha faz abrir sempre nele ao iniciar.").size(11.5).color(p.texto_mais_fraco));
                 ui.add_space(4.0);
                 self.seletor_monitor(ui);
             });

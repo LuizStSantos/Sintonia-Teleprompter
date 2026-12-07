@@ -20,7 +20,7 @@ Prints da versão atual, numa tela de 1366 × 768.
 | ![Entrada](docs/tela-login.png) **Entrada** — login do Sintonia ou modo manual (sem login) | ![Abrir espelho](docs/tela-seletor-espelho.png) **Abrir espelho** — cada programa com a cor da sua sigla, como no Sintonia |
 | ![Operador](docs/tela-operador.png) **Operador** — espelho, prévia e controles | ![Recolhido](docs/tela-recolhida.png) **Recolhido** — as setinhas deixam a prévia quase na tela toda |
 | ![Apresentador espelhado](docs/tela-apresentador-espelhada.png) **Apresentador** — texto espelhado para o vidro | ![Só cronômetro](docs/tela-so-cronometro.png) **Só cronômetro** — tempo no meio da tela, com o título que você escolher |
-| ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — abrir/fechar, espelhar e escolher o monitor | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
+| ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — abrir/fechar, espelhar, escolher o monitor e abrir sempre nele | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
 | ![Título do cronômetro](docs/tela-titulo-cronometro.png) **Título do cronômetro** — campo grande, atalhos e últimos usados | ![Intervalo comercial](docs/tela-intervalo.png) **Intervalo comercial** — faixa de ponta a ponta com o tempo e a volta |
 
 ## O que ele faz
@@ -33,12 +33,17 @@ Prints da versão atual, numa tela de 1366 × 768.
   ela abre **em tela cheia nele**; o botão vermelho **Abrir tela do
   apresentador**, no alto desse menu, abre direto no monitor que não é o do
   operador (e vira **Fechar** quando ela está aberta).
+- **Abrir sempre ao iniciar**: no menu **Apresentador**, cada monitor tem uma
+  **caixinha** (passe o mouse em cima para ver o que faz). Marque a do monitor
+  do teleprompter e, toda vez que o programa abrir (depois do login), a tela do
+  apresentador já abre sozinha, em tela cheia, nele — sem precisar escolher de
+  novo. O monitor é lembrado pelo nome, mesmo se a ordem dos monitores mudar.
 - A **prévia** já assume o tamanho e a orientação do monitor escolhido —
   inclusive monitor em pé (retrato) —, então a quebra de linhas é a mesma do
-  teleprompter. Marque **Prévia espelhada também** (menu Apresentador) para ela
+  teleprompter. Marque **Prévia espelhada também** (painel Formatação) para ela
   mostrar exatamente o que vai para o vidro.
 - **Espelhar** (menu Apresentador) inverte o texto para o vidro do
-  teleprompter; também dá para inverter na vertical. A prévia fica livre, sem
+  teleprompter; inverter na vertical fica no painel Formatação. A prévia fica livre, sem
   botões em cima.
 - **Intervalo comercial** bem marcado: uma **faixa** de ponta a ponta da tela, na
   cor dos títulos, com **INTERVALO** à esquerda, o **tempo** à direita e **VOLTA

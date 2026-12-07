@@ -3,6 +3,19 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 0.7.1 — 2026-12-07
+- **Abrir sempre ao iniciar**: cada monitor do menu Apresentador tem uma
+  caixinha (o que ela faz aparece ao passar o mouse). Marcada, a tela do
+  apresentador abre sozinha, em tela cheia, no monitor escolhido, toda vez que o programa abre —
+  sem precisar escolher o monitor de novo. O monitor é guardado pelo nome, então
+  continua certo se a ordem dos monitores mudar. Não abre se o monitor estiver
+  desligado ou for o mesmo da janela do operador (avisa na tela).
+- Menu Apresentador mais enxuto: "Inverter vertical" e "Prévia espelhada também"
+  saíram dele (continuam no painel Formatação), assim como "Em janela (para
+  testar)" — com um monitor só, "Abrir tela do apresentador" já abre em janela.
+  O botão de espelhar diz só **Espelhar** (vermelho quando ligado).
+- Prints do menu Apresentador e da entrada atualizados.
+
 ## 0.7.0 — 2026-12-07
 - **Endereço do servidor travado** na tela de entrada: abre sempre travado (só
   leitura, com cadeado), para ninguém apagar sem querer. O cadeado destrava e já
