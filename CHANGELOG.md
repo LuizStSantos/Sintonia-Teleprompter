@@ -3,6 +3,18 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 0.7.0 — 2026-12-07
+- **Endereço do servidor travado** na tela de entrada: abre sempre travado (só
+  leitura, com cadeado), para ninguém apagar sem querer. O cadeado destrava e já
+  põe o cursor no endereço; clicar de novo ou Enter trava.
+- **Intervalo comercial** com faixa: no lugar de "——— INTERVALO — volta no bloco
+  2 (2:00) ———" (que quebrava em duas linhas), uma faixa de ponta a ponta na cor
+  dos títulos, com INTERVALO, o tempo e "VOLTA NO BLOCO 2". Funciona espelhada;
+  a seta de leitura continua visível sobre a faixa.
+- Todos os prints refeitos (novo print do intervalo).
+- CI: ações do GitHub atualizadas (checkout 7, upload-artifact 7,
+  download-artifact 8, action-gh-release 3), que agora rodam no Node 24.
+
 ## 0.6.3 — 2026-12-02
 - Botão da tela de entrada agora diz só **"Sem login"**.
 

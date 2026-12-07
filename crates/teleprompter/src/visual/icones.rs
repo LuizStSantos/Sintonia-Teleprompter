@@ -26,6 +26,8 @@ pub enum Icone {
     Usuario,
     Espelhar,
     Lapis,
+    Cadeado,
+    CadeadoAberto,
 }
 
 /// Desenha o ícone ocupando o quadrado `r`.
@@ -178,6 +180,28 @@ pub fn desenhar(ui: &Ui, r: Rect, icone: Icone, cor: Color32) {
                 ],
                 traco,
             ));
+        }
+        Icone::Cadeado | Icone::CadeadoAberto => {
+            // Corpo cheio e a alça em arco; aberto, a alça sobe e solta à direita.
+            p.rect_filled(
+                Rect::from_min_max(pt(-0.3, -0.04), pt(0.3, 0.4)),
+                s * 0.06,
+                cor,
+            );
+            let sobe = if icone == Icone::CadeadoAberto {
+                0.14
+            } else {
+                0.0
+            };
+            let mut alca: Vec<Pos2> = (0..=16)
+                .map(|i| {
+                    let a = PI + PI * i as f32 / 16.0;
+                    pt(0.19 * a.cos(), -0.2 - sobe + 0.2 * a.sin())
+                })
+                .collect();
+            alca.insert(0, pt(-0.19, -0.04));
+            alca.push(pt(0.19, if sobe > 0.0 { -0.2 - sobe } else { -0.04 }));
+            p.add(Shape::line(alca, traco));
         }
         Icone::Usuario => {
             p.circle_stroke(pt(0.0, -0.16), s * 0.17, traco);

@@ -34,6 +34,9 @@ pub(super) struct EstadoLogin {
     url_testada: String,
     url_mudou_em: Option<Instant>,
     focar_senha: bool,
+    /// O endereço do servidor fica travado (só leitura) para ninguém apagar sem
+    /// querer; o cadeado destrava. Volta travado sempre que o programa abre.
+    url_destravada: bool,
     /// Usuário e servidor da última tentativa: o erro (e o bloqueio, que o
     /// servidor aplica por usuário) só vale para eles.
     tentativa: (String, String),
@@ -54,6 +57,7 @@ impl EstadoLogin {
             url_testada: String::new(),
             url_mudou_em: None,
             focar_senha: true,
+            url_destravada: false,
             tentativa: (String::new(), String::new()),
         }
     }
@@ -200,13 +204,43 @@ impl App {
                                         }
                                     });
                                 });
-                                ui.add(
-                                    egui::TextEdit::singleline(&mut self.cfg.server_url)
-                                        .hint_text("http://servidor:3001")
-                                        .desired_width(f32::INFINITY)
-                                        .margin(egui::vec2(8.0, 6.0)),
-                                )
-                                .on_hover_text("O mesmo endereço que você usa no navegador para abrir o Sintonia");
+                                // Travado por padrão (sem endereço ainda, fica livre para digitar).
+                                let travada = !self.login.url_destravada && !self.cfg.server_url.trim().is_empty();
+                                ui.horizontal(|ui| {
+                                    let campo = ui.add(
+                                        egui::TextEdit::singleline(&mut self.cfg.server_url)
+                                            .id(egui::Id::unique("login-endereco"))
+                                            .hint_text("http://servidor:3001")
+                                            .interactive(!travada)
+                                            .text_color(if travada { p.texto_fraco } else { p.texto })
+                                            .desired_width(ui.available_width() - 40.0)
+                                            .margin(egui::vec2(8.0, 6.0)),
+                                    );
+                                    if travada {
+                                        campo.on_hover_text("Endereço travado para não ser apagado sem querer. Clique no cadeado para trocar.");
+                                    } else {
+                                        campo.clone().on_hover_text("O mesmo endereço que você usa no navegador para abrir o Sintonia");
+                                        // Enter no endereço confirma e trava de novo.
+                                        if campo.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                                            self.login.url_destravada = false;
+                                        }
+                                    }
+                                    let (icone, dica) = if travada {
+                                        (Icone::Cadeado, "Destravar para trocar o endereço")
+                                    } else {
+                                        (Icone::CadeadoAberto, "Travar o endereço")
+                                    };
+                                    let cor_icone = if travada { p.texto_fraco } else { p.ambar };
+                                    if icones::botao_com(ui, icone, None, Vec2::new(32.0, 30.0), None, Some(cor_icone))
+                                        .on_hover_text(dica)
+                                        .clicked()
+                                    {
+                                        self.login.url_destravada = travada;
+                                        if travada {
+                                            ui.memory_mut(|m| m.request_focus(egui::Id::unique("login-endereco")));
+                                        }
+                                    }
+                                });
                                 if let StatusServidor::Falhou(e) = &self.login.servidor {
                                     ui.label(RichText::new(e).size(11.5).color(p.vermelho));
                                 }

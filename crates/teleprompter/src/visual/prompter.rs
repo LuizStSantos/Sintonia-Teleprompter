@@ -132,6 +132,15 @@ impl Espelho {
         painter.add(Shape::mesh(mesh));
     }
 
+    /// Retângulo cheio, espelhado se preciso.
+    pub fn retangulo(&self, painter: &Painter, r: Rect, cor: Color32) {
+        painter.rect_filled(
+            Rect::from_two_pos(self.ponto(r.min), self.ponto(r.max)),
+            0.0,
+            cor,
+        );
+    }
+
     pub fn triangulo(&self, painter: &Painter, pts: [Pos2; 3], cor: Color32) {
         painter.add(Shape::convex_polygon(
             pts.iter().map(|p| self.ponto(*p)).collect(),
@@ -164,6 +173,91 @@ fn job(
         job.halign = Align::Center;
     }
     job
+}
+
+/// Intervalo comercial: faixa na cor dos títulos, de ponta a ponta da tela,
+/// com "INTERVALO" à esquerda, a duração à direita e "VOLTA NO BLOCO N" embaixo
+/// (texto na cor do fundo). Devolve a altura ocupada.
+#[allow(clippy::too_many_arguments)]
+fn faixa_intervalo(
+    ui: &Ui,
+    painter: &Painter,
+    espelho: &Espelho,
+    rect: Rect,
+    margem: f32,
+    y: f32,
+    px: f32,
+    seg: &sintonia_roteiro::Segmento,
+    familia: &FontFamily,
+    cfg: &Settings,
+) -> f32 {
+    let fundo = cor(cfg.cor_titulo);
+    let texto = cor(cfg.cor_fundo);
+    // "INTERVALO — volta no bloco 2" → "INTERVALO" e "VOLTA NO BLOCO 2".
+    let (principal, detalhe) = match seg.titulo.split_once(" — ") {
+        Some((a, b)) => (a.trim().to_uppercase(), b.trim().to_uppercase()),
+        None => (seg.titulo.trim().to_uppercase(), String::new()),
+    };
+    let principal = if principal.is_empty() {
+        "INTERVALO".to_string()
+    } else {
+        principal
+    };
+    let largura = (rect.width() - 2.0 * margem).max(px * 3.0);
+    let folga = px * 0.22;
+    let g_dur = (!seg.duracao.trim().is_empty()).then(|| {
+        painter.layout_no_wrap(
+            seg.duracao.trim().to_string(),
+            FontId::monospace(px * 0.8),
+            texto,
+        )
+    });
+    let largura_dur = g_dur.as_ref().map_or(0.0, |g| g.size().x + px * 0.5);
+    let g_principal = painter.layout_job(job(
+        principal,
+        FontId::new(px * 0.8, familia.clone()),
+        texto,
+        1.1,
+        (largura - largura_dur).max(px * 2.0),
+        false,
+    ));
+    let g_detalhe = (!detalhe.is_empty()).then(|| {
+        painter.layout_job(job(
+            detalhe,
+            FontId::new(px * 0.38, familia.clone()),
+            texto,
+            1.1,
+            largura,
+            false,
+        ))
+    });
+    let altura = folga * 2.0
+        + g_principal.size().y
+        + g_detalhe.as_ref().map_or(0.0, |g| g.size().y + px * 0.05);
+    if y + altura >= rect.top() && y <= rect.bottom() {
+        let faixa =
+            Rect::from_min_size(Pos2::new(rect.left(), y), egui::vec2(rect.width(), altura));
+        espelho.retangulo(painter, faixa, fundo);
+        let mut ty = y + folga;
+        let h_principal = g_principal.size().y;
+        if let Some(g) = g_dur {
+            let gx = rect.left() + margem + largura - g.size().x;
+            let gy = ty + (h_principal - g.size().y) / 2.0;
+            espelho.texto(ui, painter, Pos2::new(gx, gy), g, texto);
+        }
+        espelho.texto(
+            ui,
+            painter,
+            Pos2::new(rect.left() + margem, ty),
+            g_principal,
+            texto,
+        );
+        ty += h_principal + px * 0.05;
+        if let Some(g) = g_detalhe {
+            espelho.texto(ui, painter, Pos2::new(rect.left() + margem, ty), g, texto);
+        }
+    }
+    altura + px * 0.25
 }
 
 /// Desenha o roteiro dentro de `rect`.
@@ -203,16 +297,20 @@ pub fn desenhar(
 
     let mut medidas = Medidas::default();
     let mut y = inicio;
+    // Faixas de intervalo (topo, base), para a seta de leitura não sumir nelas.
+    let mut faixas: Vec<(f32, f32)> = Vec::new();
     for seg in &roteiro.segmentos {
         medidas.topos_em.push((y - inicio) / px);
 
+        if seg.tipo == Tipo::Intervalo {
+            let topo = y;
+            y += faixa_intervalo(
+                ui, &painter, &espelho, rect, margem, y, px, seg, familia, cfg,
+            );
+            faixas.push((topo, y));
+        }
         let titulo = if seg.tipo == Tipo::Intervalo {
-            let dur = if seg.duracao.trim().is_empty() {
-                String::new()
-            } else {
-                format!(" ({})", seg.duracao.trim())
-            };
-            Some(format!("——— {}{dur} ———", seg.titulo))
+            None
         } else if cfg.mostrar_titulos && !seg.titulo.trim().is_empty() {
             Some(seg.titulo.trim().to_string())
         } else {
@@ -225,13 +323,9 @@ pub fn desenhar(
                 cor_titulo,
                 1.2,
                 largura,
-                centro || seg.tipo == Tipo::Intervalo,
+                centro,
             ));
-            let gx = if seg.tipo == Tipo::Intervalo && !centro {
-                x + largura / 2.0
-            } else {
-                x
-            };
+            let gx = x;
             let h = g.size().y;
             if y + h >= rect.top() && y <= rect.bottom() {
                 espelho.texto(ui, &painter, Pos2::new(gx, y), g, cor_titulo);
@@ -286,6 +380,11 @@ pub fn desenhar(
         // Seta no meio da primeira linha que está sendo lida.
         let meio = y_marcador + px * cfg.entrelinha * 0.5;
         let tam = (px * 0.45).max(8.0);
+        let cor_seta = if faixas.iter().any(|(a, b)| (*a..*b).contains(&meio)) {
+            cor(cfg.cor_fundo)
+        } else {
+            cor_titulo
+        };
         let l = rect.left() + 2.0;
         espelho.triangulo(
             &painter,
@@ -294,7 +393,7 @@ pub fn desenhar(
                 Pos2::new(l + tam * 0.9, meio),
                 Pos2::new(l, meio + tam / 2.0),
             ],
-            cor_titulo,
+            cor_seta,
         );
         // Seta igual do lado direito (o apresentador acha a linha com o canto do olho).
         let r = rect.right() - 2.0;
@@ -305,7 +404,7 @@ pub fn desenhar(
                 Pos2::new(r - tam * 0.9, meio),
                 Pos2::new(r, meio + tam / 2.0),
             ],
-            cor_titulo,
+            cor_seta,
         );
     }
     medidas

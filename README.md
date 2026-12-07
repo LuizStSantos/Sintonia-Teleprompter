@@ -21,7 +21,7 @@ Prints da versão atual, numa tela de 1366 × 768.
 | ![Operador](docs/tela-operador.png) **Operador** — espelho, prévia e controles | ![Recolhido](docs/tela-recolhida.png) **Recolhido** — as setinhas deixam a prévia quase na tela toda |
 | ![Apresentador espelhado](docs/tela-apresentador-espelhada.png) **Apresentador** — texto espelhado para o vidro | ![Só cronômetro](docs/tela-so-cronometro.png) **Só cronômetro** — tempo no meio da tela, com o título que você escolher |
 | ![Escolha do monitor](docs/tela-monitores.png) **Menu Apresentador** — abrir/fechar, espelhar e escolher o monitor | ![Tema claro](docs/tela-tema-claro.png) **Tema claro** — igual à opção do Sintonia |
-| ![Título do cronômetro](docs/tela-titulo-cronometro.png) **Título do cronômetro** — campo grande, atalhos e últimos usados | |
+| ![Título do cronômetro](docs/tela-titulo-cronometro.png) **Título do cronômetro** — campo grande, atalhos e últimos usados | ![Intervalo comercial](docs/tela-intervalo.png) **Intervalo comercial** — faixa de ponta a ponta com o tempo e a volta |
 
 ## O que ele faz
 
@@ -40,12 +40,18 @@ Prints da versão atual, numa tela de 1366 × 768.
 - **Espelhar** (menu Apresentador) inverte o texto para o vidro do
   teleprompter; também dá para inverter na vertical. A prévia fica livre, sem
   botões em cima.
+- **Intervalo comercial** bem marcado: uma **faixa** de ponta a ponta da tela, na
+  cor dos títulos, com **INTERVALO** à esquerda, o **tempo** à direita e **VOLTA
+  NO BLOCO N** embaixo — numa linha só, também espelhada.
 
 ### Integrado ao Sintonia
 - **Entrada** com o mesmo usuário e senha do Sintonia e as mesmas permissões:
   quem só tem "Visualizar" no Espelho lê; quem tem "Editar" pode gravar no
   espelho os textos corrigidos no teleprompter (menu *Sintonia → Gravar textos
   alterados no espelho*; aparece no Histórico do Sintonia).
+- **Endereço do servidor travado**: na entrada, o endereço do Sintonia vem
+  sempre travado (com um cadeado), para ninguém apagar sem querer. Clique no
+  **cadeado** para destravar e trocar; clique de novo (ou Enter) para travar.
 - A tela de entrada mostra se o servidor está **conectado** enquanto você
   digita o endereço, deixa **ver a senha** digitada, avisa quantas
   **tentativas** restam e quanto falta se o Sintonia **bloquear** o usuário.
@@ -161,7 +167,8 @@ Baixe o pacote do seu sistema na página de
   (`sudo apt install libxkbcommon-x11-0 libgl1`).
 
 Na primeira tela, informe o endereço do servidor do Sintonia (o mesmo do
-navegador, ex.: `http://servidor:3001`), usuário e senha.
+navegador, ex.: `http://servidor:3001`), usuário e senha. Depois, o endereço
+fica travado — para trocar, clique no cadeado ao lado dele.
 
 ## Desenvolvimento
 
