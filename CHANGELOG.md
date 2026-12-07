@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## 0.6.4 — 2026-12-07
 - **Cor da sigla igual à do Sintonia**: o selo do programa (lista de espelhos,
   filtros, barra de cima e painel do roteiro) usa a cor escolhida na aba
   Programas do Sintonia 1.47+ (campo `programaCor` de `GET /api/espelho`), com a
