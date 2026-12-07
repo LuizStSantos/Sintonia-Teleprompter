@@ -3,6 +3,13 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/); versões
 seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+- **Cor da sigla igual à do Sintonia**: o selo do programa (lista de espelhos,
+  filtros, barra de cima e painel do roteiro) usa a cor escolhida na aba
+  Programas do Sintonia 1.47+ (campo `programaCor` de `GET /api/espelho`), com a
+  mesma conta do `.badge-cor` do site. Servidor antigo ou cor "Automática":
+  continua a cor calculada pela sigla.
+
 ## 0.6.3 — 2026-12-02
 - Botão da tela de entrada agora diz só **"Sem login"**.
 

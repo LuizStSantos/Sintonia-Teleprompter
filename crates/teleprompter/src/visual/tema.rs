@@ -44,6 +44,32 @@ impl Paleta {
     }
 }
 
+impl Paleta {
+    /// Cores `[fundo, texto, borda]` do selo da sigla de um programa. Com a cor
+    /// escolhida no Sintonia (`programaCor`), a mesma conta do `.badge-cor` do
+    /// site: fundo 16% da cor sobre o painel, borda 40%, texto 85% da cor com o
+    /// texto do tema. Sem cor, a cor automática pela sigla.
+    pub fn selo_programa(&self, sigla: &str, cor: Option<[u8; 3]>) -> [Color32; 3] {
+        match cor {
+            Some([r, g, b]) => {
+                let c = Color32::from_rgb(r, g, b);
+                [
+                    misturar(c, self.panel, 0.16),
+                    misturar(c, self.texto, 0.85),
+                    misturar(c, self.panel, 0.40),
+                ]
+            }
+            None => self.selo(Tom::do_programa(sigla)),
+        }
+    }
+}
+
+/// `color-mix(in srgb, a p, b)`: `p` de `a` e o resto de `b`.
+fn misturar(a: Color32, b: Color32, p: f32) -> Color32 {
+    let m = |x: u8, y: u8| (f32::from(x) * p + f32::from(y) * (1.0 - p)).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
 const fn hex(c: u32) -> Color32 {
     Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)
 }
