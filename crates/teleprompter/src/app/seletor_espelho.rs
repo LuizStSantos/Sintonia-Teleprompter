@@ -23,10 +23,10 @@ impl App {
             .map(|v| (EspelhoResumo::de(v), v))
             .filter(|(r, _)| r.data == iso)
             .collect();
-        // (programa, sigla) de cada programa do dia, para os filtros.
-        let mut programas: Vec<(String, String)> = do_dia
+        // (programa, sigla, cor) de cada programa do dia, para os filtros.
+        let mut programas: Vec<(String, String, Option<[u8; 3]>)> = do_dia
             .iter()
-            .map(|(r, _)| (r.programa.clone(), r.sigla.clone()))
+            .map(|(r, _)| (r.programa.clone(), r.sigla.clone(), r.cor))
             .collect();
         programas.sort();
         programas.dedup();
@@ -167,13 +167,14 @@ impl App {
                         self.filtro_programa = None;
                     }
                     // Cada programa com o selo colorido da sigla, como no Sintonia.
-                    for (prog, sigla) in &programas {
+                    for (prog, sigla, cor) in &programas {
                         let ativo = self.filtro_programa.as_ref() == Some(prog);
                         let resp = if sigla.is_empty() {
                             ui.selectable_label(ativo, prog)
                         } else {
                             ui.add_space(2.0);
-                            Self::selo_programa(ui, sigla, p, 12.5, Some(ativo)).on_hover_text(prog)
+                            Self::selo_programa(ui, sigla, *cor, p, 12.5, Some(ativo))
+                                .on_hover_text(prog)
                         };
                         if resp.clicked() {
                             self.filtro_programa = if ativo { None } else { Some(prog.clone()) };
@@ -276,7 +277,7 @@ impl App {
                                                         );
                                                         if !r.sigla.is_empty() {
                                                             Self::selo_programa(
-                                                                ui, &r.sigla, p, 11.0, None,
+                                                                ui, &r.sigla, r.cor, p, 11.0, None,
                                                             );
                                                         }
                                                     });
@@ -340,7 +341,7 @@ impl App {
                                     .color(p.texto),
                             );
                             if !r.sigla.is_empty() {
-                                Self::selo_programa(ui, &r.sigla, p, 12.5, None);
+                                Self::selo_programa(ui, &r.sigla, r.cor, p, 12.5, None);
                             }
                         });
                         ui.label(

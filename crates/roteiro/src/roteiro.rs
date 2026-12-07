@@ -90,6 +90,9 @@ pub enum Origem {
         titulo: String,
         /// Sigla do programa (ex.: "SUCA"), para o selo colorido.
         sigla: String,
+        /// Cor escolhida para o programa no Sintonia (`programaCor`); sem ela,
+        /// a cor automática pela sigla ([`Tom::do_programa`]).
+        cor: Option<[u8; 3]>,
     },
 }
 
@@ -117,6 +120,9 @@ pub struct EspelhoResumo {
     pub programa: String,
     /// Sigla do programa (ex.: "SUCA"); pode estar vazia.
     pub sigla: String,
+    /// Cor da sigla escolhida na aba Programas do Sintonia (`programaCor`,
+    /// "#RRGGBB"). `None` em servidores antigos ou com a cor "Automática".
+    pub cor: Option<[u8; 3]>,
     /// Só o nome do programa (sem a sigla), ex.: "Sucesso no Campo".
     pub nome_programa: String,
     pub horario: String,
@@ -150,6 +156,7 @@ impl EspelhoResumo {
             data: s(v, "data"),
             programa,
             sigla: s(v, "programaSigla").trim().to_string(),
+            cor: cor_hex(&s(v, "programaCor")),
             nome_programa,
             horario: s(v, "horarioPrograma"),
             itens: v.get("itens").and_then(Value::as_array).map_or(0, Vec::len),
@@ -216,6 +223,17 @@ impl Tom {
     }
 }
 
+/// Lê uma cor "#RRGGBB" (o `programaCor` do Sintonia 1.47+). Vazio ou
+/// inválido vira `None` — e o selo usa a cor automática pela sigla.
+pub fn cor_hex(texto: &str) -> Option<[u8; 3]> {
+    let h = texto.trim().strip_prefix('#')?;
+    if h.len() != 6 || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let n = u32::from_str_radix(h, 16).ok()?;
+    Some([(n >> 16) as u8, (n >> 8) as u8, n as u8])
+}
+
 /// Tira o "ESPELHO DO PROGRAMA:" (título automático do Sintonia) do começo.
 fn sem_prefixo(titulo: &str) -> String {
     let t = titulo.trim();
@@ -278,6 +296,7 @@ impl Roteiro {
                 id: resumo.id,
                 titulo: titulo.clone(),
                 sigla: resumo.sigla,
+                cor: resumo.cor,
             },
             titulo,
             segmentos,
@@ -390,6 +409,27 @@ mod tests {
     use super::*;
     use crate::{decodificar_txt, trechos_destaque};
     use serde_json::json;
+
+    #[test]
+    fn cor_do_programa_vem_do_sintonia() {
+        let r = EspelhoResumo::de(
+            &json!({"id": "1", "programaSigla": "SUCA", "programaCor": "#E05A9C"}),
+        );
+        assert_eq!(r.cor, Some([0xE0, 0x5A, 0x9C]));
+        // Servidor antigo (sem o campo) ou cor automática: fica a cor pela sigla.
+        assert_eq!(
+            EspelhoResumo::de(&json!({"id": "1", "programaSigla": "SUCA"})).cor,
+            None
+        );
+        assert_eq!(
+            EspelhoResumo::de(&json!({"id": "1", "programaCor": ""})).cor,
+            None
+        );
+        assert_eq!(cor_hex("e05a9c"), None);
+        assert_eq!(cor_hex("#12345"), None);
+        assert_eq!(cor_hex("#zz0000"), None);
+        assert_eq!(cor_hex(" #00ff7f "), Some([0, 255, 127]));
+    }
 
     #[test]
     fn cor_do_programa_igual_ao_sintonia() {

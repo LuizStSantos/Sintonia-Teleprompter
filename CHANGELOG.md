@@ -15,6 +15,13 @@ seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - CI: ações do GitHub atualizadas (checkout 7, upload-artifact 7,
   download-artifact 8, action-gh-release 3), que agora rodam no Node 24.
 
+## 0.6.4 — 2026-12-07
+- **Cor da sigla igual à do Sintonia**: o selo do programa (lista de espelhos,
+  filtros, barra de cima e painel do roteiro) usa a cor escolhida na aba
+  Programas do Sintonia 1.47+ (campo `programaCor` de `GET /api/espelho`), com a
+  mesma conta do `.badge-cor` do site. Servidor antigo ou cor "Automática":
+  continua a cor calculada pela sigla.
+
 ## 0.6.3 — 2026-12-02
 - Botão da tela de entrada agora diz só **"Sem login"**.
 

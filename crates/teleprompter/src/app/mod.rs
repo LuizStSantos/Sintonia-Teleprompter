@@ -30,7 +30,7 @@ use login::EstadoLogin;
 use serde_json::Value;
 use sintonia_api::{Api, Comando, FalhaLogin, Resposta, Usuario};
 use sintonia_roteiro::tempo::{Cronometro, fmt_tempo, parse_duracao};
-use sintonia_roteiro::{EspelhoResumo, Origem, Roteiro, Segmento, Tipo, Tom, decodificar_txt};
+use sintonia_roteiro::{EspelhoResumo, Origem, Roteiro, Segmento, Tipo, decodificar_txt};
 use std::time::{Duration, Instant};
 
 const ID_APRESENTADOR: &str = "sintonia-apresentador";
@@ -288,11 +288,12 @@ impl App {
     fn selo_programa(
         ui: &mut Ui,
         sigla: &str,
+        cor_programa: Option<[u8; 3]>,
         p: Paleta,
         tamanho: f32,
         ativo: Option<bool>,
     ) -> egui::Response {
-        let [fundo, texto, borda] = p.selo(Tom::do_programa(sigla));
+        let [fundo, texto, borda] = p.selo_programa(sigla, cor_programa);
         let g = ui
             .painter()
             .layout_no_wrap(sigla.to_string(), tema::forte(tamanho), texto);
